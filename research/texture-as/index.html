@@ -41,7 +41,25 @@
     .gallery img { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--rule); }
     .note { color: var(--muted); font-size: .95rem; }
 
+    .fig-frame { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: .6rem; }
+    .fig-frame img { display: block; width: 100%; height: auto; }
+    figure { margin: 0 0 1.5rem; }
+    figcaption { margin-top: .5rem; color: var(--muted); font-size: .93rem; }
+    .fig-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .metrics { width: 100%; border-collapse: collapse; font-size: .95rem; font-variant-numeric: tabular-nums; margin-bottom: 1.5rem; }
+    .metrics th, .metrics td { padding: .45rem .6rem; border-bottom: 1px solid var(--rule); text-align: right; }
+    .metrics thead th { border-bottom: 2px solid var(--text); }
+    .metrics th:first-child, .metrics td:first-child { text-align: left; }
+    .interp { border-collapse: separate; border-spacing: 3px; width: 100%; table-layout: fixed; margin-bottom: .4rem; }
+    .interp th { font-size: .82rem; font-weight: 600; color: var(--muted); text-align: left; width: 5.5rem; }
+    .interp thead th { text-align: center; width: auto; }
+    .interp thead td { width: 5.5rem; }
+    .interp td { padding: 0; }
+    .interp img { display: block; width: 100%; height: auto; border-radius: 3px; }
+    .interp-wrap { overflow-x: auto; }
+    .interp-wrap .interp { min-width: 36rem; }
     @media (max-width: 40rem) {
+      .fig-pair { grid-template-columns: 1fr; }
       .legend > div { grid-template-columns: 1fr; gap: 0; }
       .gallery { border-spacing: 3px; margin: 0 -3px; width: calc(100% + 6px); }
       .gallery thead th { top: 0; font-size: .8rem; padding: .35rem .1rem; }
@@ -57,7 +75,9 @@
       <nav aria-label="Page">
         <ul class="nav-list">
           <li><a href="#overview">Overview</a></li>
+          <li><a href="#study">Human study</a></li>
           <li><a href="#results">Visual results</a></li>
+          <li><a href="#interp">Interpolation</a></li>
           <li><a href="/research/">Research <span aria-hidden="true">↩</span></a></li>
         </ul>
       </nav>
@@ -68,10 +88,12 @@
     <section class="paper-head wrap" aria-labelledby="paper-title">
       <p class="eyebrow">Texture analysis / synthesis</p>
       <h1 id="paper-title">Deep-Learned Texture Analysis/Synthesis Finally Beats Traditional Techniques</h1>
-      <p class="authors"><strong>Zhiwei Xu</strong>, Huib de Ridder, <a href="https://www.hajim.rochester.edu/ece/people/faculty/sharma_gaurav/index.html">Gaurav Sharma</a>, <a href="https://www.eecs.northwestern.edu/~pappas/">Thrasyvoulos N. Pappas</a></p>
+      <p class="authors"><strong>Zhiwei Xu</strong>, <a href="https://www.hajim.rochester.edu/ece/people/faculty/sharma_gaurav/index.html">Gaurav Sharma</a>, <a href="https://www.eecs.northwestern.edu/~pappas/">Thrasyvoulos N. Pappas</a></p>
       <p class="affil">Northwestern University · University of Rochester</p>
       <ul class="links" aria-label="Paper links">
         <li><span class="soon">arXiv — coming soon</span></li>
+        <li><span class="soon">Code — coming soon</span></li>
+        <li><span class="soon">Dataset (NUUR-Texture6466) — coming soon</span></li>
         <li><a href="/research/">Back to research</a></li>
       </ul>
     </section>
@@ -87,7 +109,7 @@
         Our StyleGAN3-based framework combines a new dataset of 6,466 homogeneous textures, a
         texture-dependent loss that balances Sliced Wasserstein Distance and LPIPS per image, and
         retrieval-initialized multi-start latent optimization. In blind human comparisons, it was preferred
-        over or tied with PS <strong>92.4%</strong> of the time, while keeping a compact, manipulable latent code.
+        over or tied with PS in <strong>91.9%</strong> of blind pairwise comparisons, while keeping a compact, manipulable latent code.
       </p>
       <dl class="legend">
         <div><dt>Original</dt><dd>The reference texture (256 × 256).</dd></div>
@@ -95,6 +117,38 @@
         <div><dt>Ours (W)</dt><dd>A single compact 512-dimensional latent code shared across all synthesis layers.</dd></div>
         <div><dt>Ours (W+)</dt><dd>A layer-wise latent code: less compact, more flexible.</dd></div>
       </dl>
+    </section>
+
+    <section id="study" class="wrap" aria-labelledby="study-title">
+      <h2 id="study-title">Human study</h2>
+      <p class="note">22 naive observers ranked the three reconstructions of each of 202 external test textures
+        (stochastic, structured and mixed) by similarity to the original, with ties allowed: 4,444 ranked triplets in total.</p>
+      <table class="metrics">
+        <caption class="sr-only">Pairwise preferences from the human study, in percent of judgments</caption>
+        <thead><tr><th scope="col">Comparison</th><th scope="col">A preferred</th><th scope="col">B preferred</th><th scope="col">Tie</th></tr></thead>
+        <tbody>
+          <tr><td>Ours (W+) vs. PS</td><td><strong>74.7%</strong></td><td>8.1%</td><td>17.2%</td></tr>
+          <tr><td>Ours (W) vs. PS</td><td><strong>56.7%</strong></td><td>25.7%</td><td>17.6%</td></tr>
+          <tr><td>Ours (W+) vs. Ours (W)</td><td><strong>54.9%</strong></td><td>10.4%</td><td>34.7%</td></tr>
+        </tbody>
+      </table>
+      <figure>
+        <div class="fig-frame"><img src="img/study/pairwise_vote_histogram.png" width="1800" height="675" loading="lazy"
+          alt="Bar charts of per-image majority votes over 202 images. Ours (W+) versus PS: 188 images for W+, 12 for PS, 2 ties. Ours (W) versus PS: 133, 66, 3. Ours (W+) versus Ours (W): 182, 12, 8."></div>
+        <figcaption>Per-image pairwise votes: the number of test images on which each method receives more preference votes across the 22 raters.</figcaption>
+      </figure>
+      <div class="fig-pair">
+        <figure>
+          <div class="fig-frame"><img src="img/study/per_subject_avg_rank.png" width="900" height="750" loading="lazy"
+            alt="Per-participant average ranks for PS, Ours (W) and Ours (W+), with lines joining each participant's three ranks. Ours (W+) has the best average rank for every participant; pooled ranks are 1.19 for W+, 1.76 for W and 2.11 for PS."></div>
+          <figcaption>Average rank per participant (1 = best). Ours (W+) has the best average rank for every one of the 22 raters.</figcaption>
+        </figure>
+        <figure>
+          <div class="fig-frame"><img src="img/study/per_image_majority.png" width="825" height="675" loading="lazy"
+            alt="Count of test images by unique first-place plurality winner. Ours (W+) wins 169 of the 202 images."></div>
+          <figcaption>First-place plurality winner for each of the 202 test images; Ours (W+) wins 169 (83.7%).</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section id="results" class="wrap" aria-labelledby="results-title">
@@ -354,6 +408,37 @@
         </tr>
         </tbody>
       </table>
+    </section>
+
+    <section id="interp" class="wrap" aria-labelledby="interp-title">
+      <h2 id="interp-title">Latent interpolation</h2>
+      <p class="note">Because every texture is a point in the GAN's latent space, we can move smoothly between textures.</p>
+      <figure>
+        <div class="interp-wrap">
+        <table class="interp">
+          <caption class="sr-only">Eight-step latent interpolations: colour change and weave-scale change</caption>
+          <thead><tr><td></td><th scope="col">0.00</th><th scope="col">0.14</th><th scope="col">0.29</th><th scope="col">0.43</th><th scope="col">0.57</th><th scope="col">0.71</th><th scope="col">0.86</th><th scope="col">1.00</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Colour</th><td><img src="img/interp/color_0.webp" width="256" height="256" loading="lazy" alt="Brick texture changing colour, step 1 of 8"></td><td><img src="img/interp/color_1.webp" width="256" height="256" loading="lazy" alt="Brick texture changing colour, step 2 of 8"></td><td><img src="img/interp/color_2.webp" width="256" height="256" loading="lazy" alt="Brick texture changing colour, step 3 of 8"></td><td><img src="img/interp/color_3.webp" width="256" height="256" loading="lazy" alt="Brick texture changing colour, step 4 of 8"></td><td><img src="img/interp/color_4.webp" width="256" height="256" loading="lazy" alt="Brick texture changing colour, step 5 of 8"></td><td><img src="img/interp/color_5.webp" width="256" height="256" loading="lazy" alt="Brick texture changing colour, step 6 of 8"></td><td><img src="img/interp/color_6.webp" width="256" height="256" loading="lazy" alt="Brick texture changing colour, step 7 of 8"></td><td><img src="img/interp/color_7.webp" width="256" height="256" loading="lazy" alt="Brick texture changing colour, step 8 of 8"></td></tr>
+          <tr><th scope="row">Scale</th><td><img src="img/interp/scale_0.webp" width="256" height="256" loading="lazy" alt="Woven texture changing scale, step 1 of 8"></td><td><img src="img/interp/scale_1.webp" width="256" height="256" loading="lazy" alt="Woven texture changing scale, step 2 of 8"></td><td><img src="img/interp/scale_2.webp" width="256" height="256" loading="lazy" alt="Woven texture changing scale, step 3 of 8"></td><td><img src="img/interp/scale_3.webp" width="256" height="256" loading="lazy" alt="Woven texture changing scale, step 4 of 8"></td><td><img src="img/interp/scale_4.webp" width="256" height="256" loading="lazy" alt="Woven texture changing scale, step 5 of 8"></td><td><img src="img/interp/scale_5.webp" width="256" height="256" loading="lazy" alt="Woven texture changing scale, step 6 of 8"></td><td><img src="img/interp/scale_6.webp" width="256" height="256" loading="lazy" alt="Woven texture changing scale, step 7 of 8"></td><td><img src="img/interp/scale_7.webp" width="256" height="256" loading="lazy" alt="Woven texture changing scale, step 8 of 8"></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <figcaption>Top: a colour change with the brick structure preserved. Bottom: a weave-scale change with the weave's identity preserved.</figcaption>
+      </figure>
+      <figure>
+        <div class="interp-wrap">
+        <table class="interp">
+          <caption class="sr-only">Interpolation from woven fabric to brick wall, with our GAN latent space and with Portilla–Simoncelli statistics</caption>
+          <thead><tr><td></td><th scope="col">0.00</th><th scope="col">0.14</th><th scope="col">0.29</th><th scope="col">0.43</th><th scope="col">0.57</th><th scope="col">0.71</th><th scope="col">0.86</th><th scope="col">1.00</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">Ours</th><td><img src="img/interp/gan_0.webp" width="256" height="256" loading="lazy" alt="GAN latent interpolation from woven fabric to brick wall, step 1 of 8"></td><td><img src="img/interp/gan_1.webp" width="256" height="256" loading="lazy" alt="GAN latent interpolation from woven fabric to brick wall, step 2 of 8"></td><td><img src="img/interp/gan_2.webp" width="256" height="256" loading="lazy" alt="GAN latent interpolation from woven fabric to brick wall, step 3 of 8"></td><td><img src="img/interp/gan_3.webp" width="256" height="256" loading="lazy" alt="GAN latent interpolation from woven fabric to brick wall, step 4 of 8"></td><td><img src="img/interp/gan_4.webp" width="256" height="256" loading="lazy" alt="GAN latent interpolation from woven fabric to brick wall, step 5 of 8"></td><td><img src="img/interp/gan_5.webp" width="256" height="256" loading="lazy" alt="GAN latent interpolation from woven fabric to brick wall, step 6 of 8"></td><td><img src="img/interp/gan_6.webp" width="256" height="256" loading="lazy" alt="GAN latent interpolation from woven fabric to brick wall, step 7 of 8"></td><td><img src="img/interp/gan_7.webp" width="256" height="256" loading="lazy" alt="GAN latent interpolation from woven fabric to brick wall, step 8 of 8"></td></tr>
+          <tr><th scope="row">PS</th><td><img src="img/interp/ps_0.webp" width="256" height="256" loading="lazy" alt="Portilla–Simoncelli statistic interpolation from woven fabric to brick wall, step 1 of 8"></td><td><img src="img/interp/ps_1.webp" width="256" height="256" loading="lazy" alt="Portilla–Simoncelli statistic interpolation from woven fabric to brick wall, step 2 of 8"></td><td><img src="img/interp/ps_2.webp" width="256" height="256" loading="lazy" alt="Portilla–Simoncelli statistic interpolation from woven fabric to brick wall, step 3 of 8"></td><td><img src="img/interp/ps_3.webp" width="256" height="256" loading="lazy" alt="Portilla–Simoncelli statistic interpolation from woven fabric to brick wall, step 4 of 8"></td><td><img src="img/interp/ps_4.webp" width="256" height="256" loading="lazy" alt="Portilla–Simoncelli statistic interpolation from woven fabric to brick wall, step 5 of 8"></td><td><img src="img/interp/ps_5.webp" width="256" height="256" loading="lazy" alt="Portilla–Simoncelli statistic interpolation from woven fabric to brick wall, step 6 of 8"></td><td><img src="img/interp/ps_6.webp" width="256" height="256" loading="lazy" alt="Portilla–Simoncelli statistic interpolation from woven fabric to brick wall, step 7 of 8"></td><td><img src="img/interp/ps_7.webp" width="256" height="256" loading="lazy" alt="Portilla–Simoncelli statistic interpolation from woven fabric to brick wall, step 8 of 8"></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <figcaption>Morphing woven fabric into a brick wall. Our intermediates stay visually plausible; interpolating PS statistics gives blurred, structurally ambiguous textures.</figcaption>
+      </figure>
     </section>
   </main>
 

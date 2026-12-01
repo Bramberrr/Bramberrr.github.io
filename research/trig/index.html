@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TRIG: Texture Realism in Image Generation</title>
+  <meta name="description" content="TRIG (AAAI 2027): a metric for the texture realism of generated images, built on a texture-GAN discriminator backbone.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="TRIG: Toward Measuring Texture Realism in Image Generation">
+  <meta property="og:description" content="AAAI 2027. A texture-aware metric for generated images that agrees more closely with human realness ratings.">
+  <meta property="og:image" content="https://bramberrr.github.io/research/img/trig.webp">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .paper-head { padding-top: 3rem; padding-bottom: 1.5rem; text-align: center; }
+    .venue-badge {
+      display: inline-block; margin: 0 0 .9rem; padding: .3rem .85rem;
+      border-radius: 999px; background: var(--accent); color: var(--bg);
+      font-weight: 700; font-size: .9rem; letter-spacing: .02em;
+    }
+    .paper-head h1 { max-width: 48rem; margin: 0 auto 1rem; }
+    .paper-head h1 .acr { color: var(--accent); }
+    .authors { margin: 0 auto .35rem; max-width: 44rem; font-size: 1.1rem; line-height: 1.7; }
+    .authors sup { font-size: .7em; }
+    .eq { margin: 0 0 1.4rem; color: var(--muted); font-size: .92rem; }
+    .paper-head .links { justify-content: center; }
+    .links .btn {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .5rem 1.1rem; border-radius: 999px;
+      background: var(--text); color: var(--bg);
+      font-weight: 600; font-size: .98rem; text-decoration: none; border: 1px solid var(--text);
+    }
+    .links .btn:hover { background: var(--accent); border-color: var(--accent); }
+    .links .btn svg { width: 1.05em; height: 1.05em; fill: currentColor; flex: none; }
+    .links .btn.soon { background: transparent; color: var(--muted); border: 1px dashed var(--muted); cursor: default; }
+
+    .note { color: var(--muted); font-size: .95rem; }
+    figure { margin: 0 0 1.5rem; }
+    .fig-frame { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: .75rem; }
+    .fig-frame img { display: block; width: 100%; height: auto; }
+    figcaption { margin-top: .6rem; color: var(--muted); font-size: .95rem; }
+    figcaption strong { color: var(--text); }
+
+    #abstract, #figures, #bibtex { max-width: 52rem; }
+    .abstract p { text-align: justify; hyphens: auto; }
+    figcaption { text-align: center; }
+
+    /* row labels are narrow vertical text; equal padding on the right keeps the image grid centred */
+    .bb-grid { border-collapse: separate; border-spacing: 4px; width: 100%; margin: 0 auto; table-layout: fixed; padding-right: 1.6rem; }
+    .bb-grid thead td { width: 1.6rem; }
+    .bb-grid th { font-size: .9rem; padding: .3rem 0; text-align: center; }
+    .bb-grid th.ours { color: var(--accent); }
+    .bb-grid tbody th { width: 1.6rem; padding: 0; font-weight: 600; color: var(--muted); font-size: .8rem; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; white-space: nowrap; }
+    .bb-grid td { padding: 0; }
+    .bb-grid img { display: block; width: 100%; height: auto; border-radius: 4px; }
+
+    .bib { position: relative; }
+    .bib pre {
+      margin: 0; padding: 1rem 1.1rem; overflow-x: auto;
+      background: var(--surface); border: 1px solid var(--rule); border-radius: 8px;
+      font: .9rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .copy {
+      position: absolute; top: .5rem; right: .5rem;
+      padding: .3rem .75rem; border: 1px solid var(--accent); border-radius: 6px;
+      background: var(--bg); color: var(--accent); font: inherit; font-size: .85rem; cursor: pointer;
+    }
+    .copy:hover { background: var(--accent-soft); }
+
+    @media (max-width: 40rem) {
+      .bb-grid tbody th { font-size: .7rem; }
+      .bb-grid th { font-size: .72rem; }
+      .abstract p { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/research/">Zhiwei Xu</a>
+      <nav aria-label="Page">
+        <ul class="nav-list">
+          <li><a href="#abstract">Abstract</a></li>
+          <li><a href="#figures">Figures</a></li>
+          <li><a href="#bibtex">BibTeX</a></li>
+          <li><a href="/research/">Research <span aria-hidden="true">↩</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="paper-head wrap" aria-labelledby="paper-title">
+      <p class="venue-badge">AAAI 2027</p>
+      <h1 id="paper-title"><span class="acr">TRIG</span>: Toward Measuring Texture Realism in Image Generation</h1>
+      <p class="authors">
+        <strong>Zhiwei Xu</strong><sup aria-hidden="true">*</sup><span class="sr-only"> (equal contribution)</span>,
+        Jiali Cui<sup aria-hidden="true">*</sup><span class="sr-only"> (equal contribution)</span>,
+        Zhiqiang Lao, Heather Yu, Liang Peng
+      </p>
+      <p class="eq"><span aria-hidden="true">*</span> Equal contribution</p>
+      <ul class="links" aria-label="Paper links">
+        <li><a class="btn" href="https://arxiv.org/pdf/2610.15164">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm7 1.5V9h5.5L13 3.5zM8 13v2h8v-2H8zm0 4v2h5v-2H8z"/></svg>
+          Paper<span class="sr-only"> (PDF)</span></a></li>
+        <li><a class="btn" href="https://arxiv.org/abs/2610.15164">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v2H4zm0 4h10v2H4zm0 4h16v2H4zm0 4h10v2H4z"/></svg>
+          arXiv</a></li>
+        <li><span class="btn soon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 16.6 4 12l4.6-4.6L10 8.8 6.8 12l3.2 3.2zm6.8 0L14 15.2l3.2-3.2L14 8.8l1.4-1.4L20 12z"/></svg>
+          Code — coming soon</span></li>
+        <li><a class="btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v20l-6-4-6 4z"/></svg>
+          BibTeX</a></li>
+      </ul>
+    </section>
+
+    <section id="abstract" class="wrap abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <p>
+        This paper studies the backbone used by metrics for evaluating the quality of generated images. Although
+        generative models have advanced rapidly, some outputs still exhibit unrealistic texture characteristics,
+        and these differences are difficult to measure. Widely used evaluation metrics provide limited insight into
+        texture realism, since they often rely on a backbone trained for another objective, such as image
+        classification or image-text alignment. Such objectives typically encourage invariance to low-level
+        variations that carry texture, so the resulting features primarily encode semantic and global structure.
+        As a result, texture-specific discrepancies may not be explicitly captured.
+      </p>
+      <p>
+        We propose TRIG, a metric directed at the texture realism of generated images. Its backbone is instead the
+        discriminator of a generative adversarial network pre-trained on a texture dataset, which provides a learned
+        prior for the local statistics of natural textures. A plausibility head is fine-tuned to identify local
+        texture degradations, while preserving natural defocus and sensor noise as positive cases. On the features
+        of this backbone, we compute a standard distributional distance between a reference set of real images and
+        a set of generated ones. We apply TRIG to several generative models and observe closer agreement with human
+        realness ratings than baseline metrics.
+      </p>
+    </section>
+
+    <section id="figures" class="wrap" aria-label="Figures">
+      <figure>
+        <table class="bb-grid f1">
+          <caption class="sr-only">A real image and images generated by DiT, ADM and StyleGAN-XL, with their Fourier spectra</caption>
+          <thead><tr><td></td><th scope="col">Real</th><th scope="col">DiT</th><th scope="col">ADM</th><th scope="col">StyleGAN-XL</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Image</th><td><img src="img/f1_real_original.webp" width="256" height="256" loading="lazy" alt="Real image"></td><td><img src="img/f1_dit_original.webp" width="256" height="256" loading="lazy" alt="DiT image"></td><td><img src="img/f1_adm_original.webp" width="256" height="256" loading="lazy" alt="ADM image"></td><td><img src="img/f1_sg_xl_original.webp" width="256" height="256" loading="lazy" alt="StyleGAN-XL image"></td></tr>
+            <tr><th scope="row">Spectrum</th><td><img src="img/f1_real_fft.webp" width="256" height="256" loading="lazy" alt="Fourier spectrum of the Real image"></td><td><img src="img/f1_dit_fft.webp" width="256" height="256" loading="lazy" alt="Fourier spectrum of the DiT image"></td><td><img src="img/f1_adm_fft.webp" width="256" height="256" loading="lazy" alt="Fourier spectrum of the ADM image"></td><td><img src="img/f1_sg_xl_fft.webp" width="256" height="256" loading="lazy" alt="Fourier spectrum of the StyleGAN-XL image"></td></tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Figure 1.</strong> Real and generated images with their Fourier spectra. Compared with natural
+          photographs, generated images exhibit characteristic spectral artifacts, particularly in the mid-to-high
+          frequency range, despite appearing visually similar in the image domain.</figcaption>
+      </figure>
+      <figure>
+        <table class="bb-grid">
+          <caption class="sr-only">Input images and activation maps from four backbones, for a clean image and the same image with high-frequency texture suppressed</caption>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col">Input</th>
+              <th scope="col">Inception</th>
+              <th scope="col">CLIP</th>
+              <th scope="col">DINOv2</th>
+              <th scope="col" class="ours">TRIG (ours)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Clean</th>
+              <td><img src="img/original.webp" width="256" height="256" loading="lazy" alt="Clean input photo"></td>
+              <td><img src="img/inception_clean.webp" width="256" height="256" loading="lazy" alt="Inception activation map on the clean photo"></td>
+              <td><img src="img/clip_clean.webp" width="256" height="256" loading="lazy" alt="CLIP activation map on the clean photo"></td>
+              <td><img src="img/dinov2_clean.webp" width="256" height="256" loading="lazy" alt="DINOv2 activation map on the clean photo"></td>
+              <td><img src="img/ours_clean.webp" width="256" height="256" loading="lazy" alt="TRIG activation map on the clean photo"></td>
+            </tr>
+            <tr>
+              <th scope="row">Degraded</th>
+              <td><img src="img/degraded.webp" width="256" height="256" loading="lazy" alt="The same photo with high-frequency texture suppressed"></td>
+              <td><img src="img/inception_degraded.webp" width="256" height="256" loading="lazy" alt="Inception activation map on the degraded photo"></td>
+              <td><img src="img/clip_degraded.webp" width="256" height="256" loading="lazy" alt="CLIP activation map on the degraded photo"></td>
+              <td><img src="img/dinov2_degraded.webp" width="256" height="256" loading="lazy" alt="DINOv2 activation map on the degraded photo"></td>
+              <td><img src="img/ours_degraded.webp" width="256" height="256" loading="lazy" alt="TRIG activation map on the degraded photo"></td>
+            </tr>
+          </tbody>
+        </table>
+        <figcaption><strong>Figure 2.</strong> Backbone sensitivity to high-frequency texture degradation. Under the same
+          high-frequency suppression, semantic backbones remain relatively texture-invariant, whereas our
+          texture-oriented backbone shows the largest feature change and the strongest redistribution of spatial activation.</figcaption>
+      </figure>
+    </section>
+
+    <section id="bibtex" class="wrap" aria-labelledby="bibtex-title">
+      <h2 id="bibtex-title">BibTeX</h2>
+      <div class="bib">
+        <pre id="bib-text"><code>@inproceedings{xu2027trig,
+  title     = {{TRIG}: Toward Measuring Texture Realism in Image Generation},
+  author    = {Xu, Zhiwei and Cui, Jiali and Lao, Zhiqiang and Yu, Heather and Peng, Liang},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+        <button type="button" class="copy" id="copy-bib">Copy</button>
+      </div>
+      <p class="note" id="copy-status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© <span id="year">2026</span> Zhiwei Xu · <a href="/research/">Research</a> · <a href="/">Personal blog</a></p>
+    </div>
+  </footer>
+  <script>
+  (function () {
+    document.getElementById('year').textContent = new Date().getFullYear();
+    var btn = document.getElementById('copy-bib'), status = document.getElementById('copy-status');
+    btn.addEventListener('click', function () {
+      var text = document.getElementById('bib-text').innerText;
+      function done(ok) {
+        btn.textContent = ok ? 'Copied' : 'Copy';
+        status.textContent = ok ? 'BibTeX copied to clipboard.' : 'Copy failed; select the text instead.';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 2000);
+      }
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    });
+  })();
+  </script>
+</body>
+</html>

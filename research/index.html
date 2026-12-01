@@ -4,10 +4,88 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Zhiwei Xu — Research</title>
-  <meta name="description" content="Zhiwei Xu, PhD candidate in Electrical Engineering at Northwestern University, working on generative models, visual texture analysis and human perception.">
+  <meta name="description" content="Research projects by Zhiwei Xu, PhD candidate at Northwestern University: texture realism metrics, texture analysis/synthesis, compressed video restoration and perceptual texture editing.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/img/favicon.png">
   <link rel="stylesheet" href="style.css">
+  <style>
+    .hero { padding-top: 3rem; padding-bottom: 1rem; }
+    .hero h1 { margin-bottom: .4rem; }
+    .hero p { margin: 0; color: var(--muted); max-width: 40rem; }
+
+    .feed { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
+
+    /* blog-style card: the title link covers the whole card; cover on one side, text on the other */
+    .post {
+      position: relative;
+      display: grid;
+      grid-template-columns: 42% 1fr;
+      min-height: 15rem;
+      overflow: hidden;
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 0 4px 14px rgb(0 0 0 / .06);
+      transition: box-shadow .25s, transform .25s;
+    }
+    .post:hover { box-shadow: 0 10px 28px rgb(0 0 0 / .14); transform: translateY(-2px); }
+    .post:has(h2 a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+    .cover { position: relative; overflow: hidden; background: var(--rule); }
+    .cover img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; transition: transform .5s;
+    }
+    .post:hover .cover img { transform: scale(1.06); }
+    .cover-fit { background: #fff; }
+    .cover-fit img { object-fit: contain; }
+
+    .post-body { display: flex; flex-direction: column; justify-content: center; gap: .45rem; padding: 1.5rem 1.75rem; min-width: 0; }
+    .meta { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; margin: 0; font-size: .85rem; color: var(--muted); }
+    .badge {
+      display: inline-block; padding: .15rem .65rem; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .8rem; letter-spacing: .02em;
+    }
+    .badge.gold { background: #f2b134; color: #1b1f27; }
+    .badge.pin { background: var(--text); color: var(--bg); }
+    .post h2 { margin: 0; padding: 0; border: 0; font-size: 1.55rem; letter-spacing: -.01em; }
+    .post h2 a { color: var(--text); text-decoration: none; }
+    .post h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+    .post h2 a:focus-visible { outline: none; }
+    .post:hover h2 a { color: var(--accent); }
+    .post .full-title { margin: 0; font-weight: 600; line-height: 1.4; }
+    .post .desc { margin: 0; color: var(--muted); font-size: .97rem; }
+    .more { margin: .2rem 0 0; font-weight: 700; color: var(--accent); font-size: .95rem; }
+    .more span { display: inline-block; transition: transform .25s; }
+    .post:hover .more span { transform: translateX(4px); }
+
+    /* pinned About Me */
+    .post.pinned { grid-template-columns: 11rem 1fr; min-height: 0; border-left: 5px solid var(--accent); }
+    .post.pinned .cover { background: transparent; padding: 1.5rem 0 1.5rem 1.5rem; align-self: center; }
+    .post.pinned .cover img { position: static; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--rule); }
+    .post.pinned:hover .cover img { transform: none; }
+    .post.pinned h2 { font-size: 1.8rem; }
+    .profile-links { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0 0; padding: 0; list-style: none; }
+    .profile-links a {
+      display: inline-block; padding: .25rem .75rem; border: 1px solid var(--accent); border-radius: 999px;
+      font-size: .85rem; font-weight: 600; text-decoration: none; background: var(--surface);
+    }
+    .profile-links a:hover { background: var(--accent-soft); }
+
+    .section-title { margin: 2.5rem 0 1rem; scroll-margin-top: 4.5rem; }
+
+    @media (max-width: 44rem) {
+      .post, .post.pinned { grid-template-columns: 1fr; }
+      .cover { aspect-ratio: 2 / 1; }
+      .post.pinned .cover { aspect-ratio: auto; padding: 1.25rem 1.25rem 0; }
+      .post.pinned .cover img { max-width: 7rem; }
+      .post-body { padding: 1.1rem 1.25rem 1.3rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .post, .cover img, .more span { transition: none; }
+      .post:hover, .post:hover .cover img { transform: none; }
+    }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -15,15 +93,11 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="/research/">Zhiwei Xu</a>
-      <nav aria-label="Sections">
+      <nav aria-label="Main">
         <ul class="nav-list">
-          <li><a href="#publications">Publications</a></li>
-          <li><a href="#imaging">Imaging</a></li>
-          <li><a href="#robotics">Robotics</a></li>
-          <li><a href="#internships">Internships</a></li>
-          <li><a href="#education">Education</a></li>
-          <li><a href="#skills">Skills</a></li>
-          <li><a href="#contact">Contact</a></li>
+          <li><a href="about/">About Me</a></li>
+          <li><a href="#projects">Projects</a></li>
+          <li><a href="about/#publications">Publications</a></li>
           <li><a href="/" class="nav-blog">Blog <span aria-hidden="true">↗</span></a></li>
         </ul>
       </nav>
@@ -31,267 +105,98 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <!-- ============ INTRO ============ -->
-    <section class="intro wrap" aria-labelledby="intro-title">
-      <img class="portrait" src="portrait.png" width="592" height="789"
-           alt="Portrait of Zhiwei Xu">
-      <div>
-        <p class="eyebrow">PhD Candidate · Electrical Engineering · Northwestern University</p>
-        <h1 id="intro-title">Zhiwei Xu</h1>
-        <p class="lede">
-          I study how people perceive <strong>visual texture</strong>, and build generative models
-          that analyze, synthesize, edit and restore it. My work spans GAN, diffusion
-          and flow-matching models, vision–language models, and perceptual evaluation with human studies.
-        </p>
-        <p>
-          I'm advised by Prof. <strong><a href="https://www.eecs.northwestern.edu/~pappas/">Thrasyvoulos Pappas</a></strong> (Northwestern) and
-          Prof. <strong><a href="https://www.hajim.rochester.edu/ece/people/faculty/sharma_gaurav/index.html">Gaurav Sharma</a></strong> (University of Rochester). I expect to graduate in 2027.
-        </p>
-        <ul class="links" aria-label="Profiles">
-          <li><a href="mailto:zhiweixu2050@u.northwestern.edu">Email</a></li>
-          <li><a href="https://scholar.google.com/citations?user=g4fO_kEAAAAJ&amp;hl=en">Google Scholar</a></li>
-          <li><a href="https://github.com/Bramberrr">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/zhiwei-xu-959685262">LinkedIn</a></li>
-          <!-- To offer your CV, put a copy WITHOUT your phone number at source/research/cv.pdf, then uncomment:
-          <li><a href="cv.pdf">CV (PDF)</a></li>
-          -->
-        </ul>
-      </div>
+    <section class="hero wrap" aria-labelledby="page-title">
+      <p class="eyebrow">Research</p>
+      <h1 id="page-title">Zhiwei Xu</h1>
+      <p>Generative models and the human perception of visual texture.</p>
     </section>
 
-    <!-- ============ RESEARCH INTERESTS ============ -->
-    <section id="research" class="wrap" aria-labelledby="research-title">
-      <h2 id="research-title">Research interests</h2>
-      <ul class="tags">
-        <li>Generative models</li>
-        <li>Visual texture analysis</li>
-        <li>Human perception</li>
-        <li>Image processing</li>
-        <li>Video restoration</li>
-        <li>Vision–language models</li>
+    <div class="wrap">
+      <ul class="feed" aria-label="Pinned">
+        <li>
+          <article class="post pinned">
+            <div class="cover">
+              <img src="portrait.png" width="592" height="789" alt="">
+            </div>
+            <div class="post-body">
+              <p class="meta"><span class="badge pin">Pinned</span> PhD Candidate · Electrical Engineering · Northwestern University</p>
+              <h2><a href="about/">About Me</a></h2>
+              <p class="desc">I study how people perceive visual texture, and build generative models that analyze,
+                synthesize, edit and restore it. Advised by Prof. Thrasyvoulos Pappas and Prof. Gaurav Sharma.
+                Publications, experience, education and skills.</p>
+              <ul class="profile-links" aria-label="Profiles">
+                <li><a href="mailto:zhiweixu2050@u.northwestern.edu">Email</a></li>
+                <li><a href="https://scholar.google.com/citations?user=g4fO_kEAAAAJ&amp;hl=en">Google Scholar</a></li>
+                <li><a href="https://github.com/Bramberrr">GitHub</a></li>
+                <li><a href="https://www.linkedin.com/in/zhiwei-xu-959685262">LinkedIn</a></li>
+              </ul>
+              <p class="more" aria-hidden="true">Read more <span>→</span></p>
+            </div>
+          </article>
+        </li>
       </ul>
-    </section>
 
-    <!-- ============ PUBLICATIONS ============ -->
-    <section id="publications" class="wrap" aria-labelledby="publications-title">
-      <h2 id="publications-title">Publications</h2>
-      <p class="pub-note">For the full list, see my <a href="https://scholar.google.com/citations?user=g4fO_kEAAAAJ&amp;hl=en">Google Scholar profile</a>. <span aria-hidden="true">*</span> Equal contribution (co-first authors).</p>
-
-      <h3>Journal articles</h3>
-      <ol class="pubs">
+      <h2 class="section-title" id="projects">Projects</h2>
+      <ul class="feed projects" aria-label="Projects">
         <li>
-          <p class="pub-title">Texture representation via analysis and synthesis with generative adversarial networks</p>
-          <p class="pub-meta">Jue Lin, <strong>Zhiwei Xu</strong>, Gaurav Sharma, Thrasyvoulos N. Pappas</p>
-          <p class="pub-venue"><cite>e-Prime — Advances in Electrical Engineering, Electronics and Energy</cite>, vol. 6, 100286. Elsevier, 2023 · <a href="https://www.sciencedirect.com/science/article/pii/S277267112300181X">ScienceDirect<span class="sr-only"> (texture representation article)</span></a></p>
-        </li>
-      </ol>
-
-      <h3>Preprints &amp; under review</h3>
-      <ol class="pubs">
-        <li>
-          <p class="pub-title">TRIG: Toward Measuring Texture Realism in Image Generation</p>
-          <p class="pub-meta"><strong>Zhiwei Xu<sup aria-hidden="true">*</sup></strong><span class="sr-only"> (equal contribution)</span>, <strong>Jiali Cui<sup aria-hidden="true">*</sup></strong><span class="sr-only"> (equal contribution)</span>, Zhiqiang Lao, Heather Yu, Liang Peng</p>
-          <p class="pub-venue">Under review at AAAI 2027 · <a href="https://arxiv.org/abs/2610.15164">arXiv:2610.15164<span class="sr-only"> (TRIG preprint)</span></a></p>
+          <article class="post">
+            <div class="cover cover-fit"><img src="img/trig.webp" loading="lazy" alt=""></div>
+            <div class="post-body">
+              <p class="meta"><span class="badge gold">AAAI 2027</span> Image generation · Evaluation</p>
+              <h2><a href="trig/">TRIG</a></h2>
+              <p class="full-title">TRIG: Toward Measuring Texture Realism in Image Generation</p>
+              <p class="desc">A metric for the texture realism of generated images, built on a texture-GAN discriminator
+                instead of a semantic backbone. It agrees more closely with human realness ratings than FID-style metrics.</p>
+              <p class="more" aria-hidden="true">Project page <span>→</span></p>
+            </div>
+          </article>
         </li>
         <li>
-          <p class="pub-title">Deep-Learned Texture Analysis/Synthesis Finally Beats Traditional Techniques</p>
-          <p class="pub-meta"><strong>Zhiwei Xu</strong>, Huib de Ridder, Gaurav Sharma, Thrasyvoulos N. Pappas</p>
-          <p class="pub-venue">Under review at <cite>IEEE Transactions on Image Processing</cite>, 2026 · <a href="texture-as/">Project page<span class="sr-only"> (texture analysis/synthesis visual results)</span></a></p>
+          <article class="post">
+            <div class="cover"><img src="img/texture-modeling.webp" loading="lazy" alt=""></div>
+            <div class="post-body">
+              <p class="meta"><span class="badge">Under review · IEEE TIP</span> Texture analysis/synthesis</p>
+              <h2><a href="texture-as/">TextureModeling</a></h2>
+              <p class="full-title">Deep-Learned Texture Analysis/Synthesis Finally Beats Traditional Techniques</p>
+              <p class="desc">StyleGAN3-based texture analysis/synthesis that human observers prefer over the classical
+                Portilla–Simoncelli model, while keeping a compact, manipulable latent code.</p>
+              <p class="more" aria-hidden="true">Project page <span>→</span></p>
+            </div>
+          </article>
         </li>
         <li>
-          <p class="pub-title">Diffusion Distillation via Texture-Aware Prior and Spatially Relaxed Matching</p>
-          <p class="pub-meta"><strong>Jiali Cui<sup aria-hidden="true">*</sup></strong><span class="sr-only"> (equal contribution)</span>, <strong>Zhiwei Xu<sup aria-hidden="true">*</sup></strong><span class="sr-only"> (equal contribution)</span>, Heather Yu</p>
-          <p class="pub-venue">Submitted to CVPR 2027</p>
+          <article class="post">
+            <div class="cover"><img src="img/hevc-restoration.webp" loading="lazy" alt=""></div>
+            <div class="post-body">
+              <p class="meta"><span class="badge">In preparation · SPIC</span> Video restoration</p>
+              <h2><a href="video-restoration/">HEVCRestoration</a></h2>
+              <p class="full-title">Restoring Texture in Compressed Video with Perceptual Refinement</p>
+              <p class="desc">A reconstruction backbone first removes HEVC compression artifacts; a lightweight refiner
+                then recovers perceptual texture in 4K video.</p>
+              <p class="more" aria-hidden="true">Project page <span>→</span></p>
+            </div>
+          </article>
         </li>
         <li>
-          <p class="pub-title">Denoising Textures is a Different Ballgame Altogether!</p>
-          <p class="pub-meta">Saptarshi Mandal, Oindrila Haldar, Chirayata Bhattacharya, Chandra Sekhar Seelamantula, <strong>Zhiwei Xu</strong>, Thrasyvoulos N. Pappas, Gaurav Sharma</p>
-          <p class="pub-venue">Preprint, 2026 · <a href="https://arxiv.org/abs/2610.22258">arXiv:2610.22258<span class="sr-only"> (Denoising Textures preprint)</span></a></p>
+          <article class="post">
+            <div class="cover"><img src="img/texture-attribute.webp" loading="lazy" alt=""></div>
+            <div class="post-body">
+              <p class="meta"><span class="badge">In preparation · SIGGRAPH 2027</span> Texture editing</p>
+              <h2><a href="texture-editing/">TextureAttribute</a></h2>
+              <p class="full-title">Calibrating Vision-Language Models for Perceptual Texture Attribute Editing</p>
+              <p class="desc">Language-guided editing of glossiness, roughness and surface relief in natural textures,
+                in both directions, while keeping each texture's identity.</p>
+              <p class="more" aria-hidden="true">Project page <span>→</span></p>
+            </div>
+          </article>
         </li>
-      </ol>
-
-      <h3>In preparation</h3>
-      <ol class="pubs">
-        <li>
-          <p class="pub-title">Finetuning Vision-Language Models for Perceptual Texture Attribute Editing Trajectories</p>
-          <p class="pub-meta"><strong>Zhiwei Xu</strong>, Thrasyvoulos N. Pappas, Gaurav Sharma</p>
-          <p class="pub-venue">In preparation for ACM SIGGRAPH 2027 · <a href="texture-editing/">Project page<span class="sr-only"> (texture attribute editing results)</span></a></p>
-        </li>
-        <li>
-          <p class="pub-title">Decoupling Artifact Removal and Texture Recovery in Compressed Video</p>
-          <p class="pub-meta"><strong>Zhiwei Xu</strong>, Gaurav Sharma, Thrasyvoulos N. Pappas</p>
-          <p class="pub-venue">In preparation for <cite>Signal Processing: Image Communication</cite>, special issue on Extreme Super-Resolution · <a href="video-restoration/">Project page<span class="sr-only"> (compressed video restoration visual results)</span></a></p>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ============ IMAGE / VIDEO PROCESSING & GENERATIVE MODELS ============ -->
-    <section id="imaging" class="wrap" aria-labelledby="imaging-title">
-      <h2 id="imaging-title">Image/Video Processing &amp; Generative Models</h2>
-      <ol class="timeline">
-        <li>
-          <div class="when"><time datetime="2026-06">Jun 2026</time> – present</div>
-          <div class="what">
-            <h3>Flow matching for texture modeling and synthesis</h3>
-            <p class="where">Northwestern University · with Profs. Pappas and Sharma</p>
-            <ul>
-              <li>Built a texture-specific flow-matching framework from scratch that separates texture style, global phase structure and local stochastic variation, so it can model directional, periodic and stochastic textures with coherent phase.</li>
-              <li>Generates textures at arbitrary resolution, and analyzes and synthesizes them from compact 512-dimensional style codes.</li>
-            </ul>
-          </div>
-        </li>
-        <li>
-          <div class="when"><time datetime="2025-01">Jan</time> – <time datetime="2025-12">Dec 2025</time></div>
-          <div class="what">
-            <h3>Texture understanding and perceptual attribute manipulation</h3>
-            <p class="where">Northwestern University · with Profs. Pappas and Sharma</p>
-            <ul>
-              <li>Developed a VLM-guided framework that combines an attribute relation graph with StyleSpace path optimization to edit glossiness, roughness and surface relief selectively, in both directions.</li>
-              <li>Distilling a continuous editing flow from the optimized paths. Designed psychophysical and computational evaluations of attribute control and naturalness (<a href="texture-editing/">editing results</a>).</li>
-            </ul>
-          </div>
-        </li>
-        <li>
-          <div class="when"><time datetime="2024-01">Jan</time> – <time datetime="2024-12">Dec 2024</time></div>
-          <div class="what">
-            <h3>Restoration of compressed textures in video</h3>
-            <p class="where">Northwestern University · in collaboration with and supported by Dolby</p>
-            <ul>
-              <li>Built a perceptual texture-enhancement framework that pairs an artifact-removal backbone with a spatio-temporal refinement network, and works with Shift-Net, BasicVSR++ and STDF.</li>
-              <li>Introduced perceptual texture-similarity losses that avoid amplifying artifacts. Improved subband-weighted PSNR, ST-GREED and VMAF over baselines, and confirmed the gains in a human preference study (<a href="video-restoration/">visual results</a>).</li>
-            </ul>
-          </div>
-        </li>
-        <li>
-          <div class="when"><time datetime="2023-01">Jan 2023</time> – <time datetime="2026-05">May 2026</time></div>
-          <div class="what">
-            <h3>Generative models for texture analysis and synthesis</h3>
-            <p class="where">Northwestern University · with Profs. Pappas and Sharma</p>
-            <ul>
-              <li>Developed StyleGAN3-based neural representations for texture analysis and synthesis, latent-space manipulation and perceptual evaluation.</li>
-              <li>Designed an adaptive texture loss that combines complementary texture statistics and balances perceptual objectives dynamically.</li>
-              <li>In blind pairwise human comparisons, the method was preferred over or tied with the Portilla–Simoncelli baseline <strong>92.4%</strong> of the time (<a href="texture-as/">visual results</a>).</li>
-            </ul>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ============ ROBOTICS (UNDERGRADUATE) ============ -->
-    <section id="robotics" class="wrap" aria-labelledby="robotics-title">
-      <h2 id="robotics-title">Robotics <span class="h2-note">(undergraduate)</span></h2>
-      <ol class="timeline">
-        <li>
-          <div class="when"><time datetime="2021-10">Oct 2021</time> – <time datetime="2022-08">Aug 2022</time></div>
-          <div class="what">
-            <h3>Research Assistant, Rehabilitation Robotics &amp; Sensor Integration</h3>
-            <p class="where">Zhejiang University · Hangzhou</p>
-            <ul>
-              <li>Developed impedance-control strategies for an upper-limb rehabilitation manipulator, with embedded pressure sensing for real-time human–robot interaction and grasp monitoring.</li>
-              <li>Implemented sensing and control modules in C++/ROS, integrating camera and sensor data into real-time systems.</li>
-            </ul>
-          </div>
-        </li>
-        <li>
-          <div class="when"><time datetime="2018-06">Jun 2018</time> – <time datetime="2021-06">Jun 2021</time></div>
-          <div class="what">
-            <h3>Robotic perception, sensor fusion &amp; adaptive grasping</h3>
-            <p class="where">Zhejiang University · Hangzhou</p>
-            <ul>
-              <li>Built real-time RGB-D perception pipelines for object extraction and recognition, used to adapt a soft robotic hand's grasping strategy.</li>
-              <li>Improved extended Kalman filtering with point-cloud processing for vision–inertial fusion, and controlled a soft pneumatic actuator with a neural-network adaptive controller (<a href="/2020/09/01/NOTE/Soft_Pneumatic_Actuator_Control/">project note</a>).</li>
-              <li>Integrated tactile sensing for closed-loop grasping (<a href="/2021/06/15/NOTE/Soft_Hand_Tactile_Sensing/">thesis note</a>). <strong>Best Innovation Award</strong>, National Soft Robots Innovation Design Contest of China.</li>
-            </ul>
-          </div>
-        </li>
-        <li>
-          <div class="when"><time datetime="2019">2019</time> – <time datetime="2020">2020</time></div>
-          <div class="what">
-            <h3>Course &amp; competition projects</h3>
-            <p class="where">Zhejiang University · Hangzhou</p>
-            <ul>
-              <li><a href="/2020/06/25/NOTE/Mobile_Robot_Navigation/">Mobile robot navigation in ROS</a>: A* global planning and Dynamic Window Approach local planning.</li>
-              <li><a href="/2019/06/15/NOTE/SUPCON_Cup_Robot/">SUPCON Cup competition robot</a>: a line-following car with a 3D-printer-style gantry gripper.</li>
-            </ul>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ============ INTERNSHIPS ============ -->
-    <section id="internships" class="wrap" aria-labelledby="internships-title">
-      <h2 id="internships-title">Internships</h2>
-      <ol class="timeline">
-        <li>
-          <div class="when"><time datetime="2026-06">Jun</time> – <time datetime="2026-09">Sep 2026</time></div>
-          <div class="what">
-            <h3>Research Intern, Generative AI &amp; World Modeling</h3>
-            <p class="where">Futurewei Technologies · New Jersey</p>
-            <ul>
-              <li>Created <strong>TRIG</strong>, a texture-aware method for evaluating how closely generated images match real-image texture realism.</li>
-              <li>Developed texture-aware supervision for one-step diffusion distillation, reaching <strong>FID 1.91 on ImageNet</strong> with top-tier agreement with real-image texture statistics.</li>
-            </ul>
-          </div>
-        </li>
-        <li>
-          <div class="when"><time datetime="2020-07">Jul</time> – <time datetime="2020-08">Aug 2020</time></div>
-          <div class="what">
-            <h3>Student Intern, Underwater Robotics</h3>
-            <p class="where">The Chinese University of Hong Kong · Shenzhen</p>
-            <ul>
-              <li>Designed and fabricated a dielectric-elastomer robotic fish bladder and characterized its voltage–volume response for underwater motion control (<a href="/2020/08/10/NOTE/DE_Fish_Bladder/">project note</a>).</li>
-            </ul>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ============ EDUCATION ============ -->
-    <section id="education" class="wrap" aria-labelledby="education-title">
-      <h2 id="education-title">Education</h2>
-      <ol class="timeline">
-        <li>
-          <div class="when"><time datetime="2022-09">2022</time> – 2027 (expected)</div>
-          <div class="what">
-            <h3>PhD, Electrical Engineering</h3>
-            <p class="where">Northwestern University · Evanston, IL · GPA 4.0 / 4.0</p>
-            <p>Coursework: digital signal processing, computer vision, machine learning, deep learning, deep reinforcement learning, random processes, probabilistic graphical models, information theory, human perception and electronic media, generative models.</p>
-          </div>
-        </li>
-        <li>
-          <div class="when"><time datetime="2017-09">2017</time> – <time datetime="2021-06">2021</time></div>
-          <div class="what">
-            <h3>B.S., Automation (Robotics)</h3>
-            <p class="where">Zhejiang University · Hangzhou, China · GPA 3.9 / 4.0</p>
-            <p>Thesis: <a href="/2021/06/15/NOTE/Soft_Hand_Tactile_Sensing/"><cite>Design and Control of a Tactile Nervous System for a Bionic Soft Robotic Hand</cite></a>.</p>
-            <p>Coursework: principles of automatic control, robotics, flying robotics, software technology, C/C++, Python.</p>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ============ SKILLS ============ -->
-    <section id="skills" class="wrap" aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills</h2>
-      <dl class="skills">
-        <div><dt>Programming</dt><dd>Python, MATLAB, <a href="/2020/03/20/NOTE/Flappy_CXK/">C/C++<span class="sr-only"> (project: Flappy Cai Xukun)</span></a>, Shell, <a href="/2020/05/03/NOTE/R_Learning_Notes/">R<span class="sr-only"> (R learning notes)</span></a></dd></div>
-        <div><dt>Machine learning</dt><dd>PyTorch, TensorFlow</dd></div>
-        <div><dt>Tools</dt><dd>LaTeX, Git, <a href="/2020/06/25/NOTE/Mobile_Robot_Navigation/">ROS<span class="sr-only"> (project: mobile robot navigation)</span></a></dd></div>
-        <div><dt>Software</dt><dd><a href="/2019/06/15/NOTE/SUPCON_Cup_Robot/">SolidWorks<span class="sr-only"> (project: SUPCON Cup robot)</span></a>, Unreal Engine 5, <a href="/2020/09/01/NOTE/Soft_Pneumatic_Actuator_Control/">ABAQUS<span class="sr-only"> (project: soft pneumatic actuator)</span></a>, Photoshop, Premiere</dd></div>
-      </dl>
-    </section>
-
-    <!-- ============ CONTACT ============ -->
-    <section id="contact" class="wrap contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Contact</h2>
-      <p>I'm glad to talk about research, collaborations or opportunities.
-        Email me at <a href="mailto:zhiweixu2050@u.northwestern.edu">zhiweixu2050@u.northwestern.edu</a>.</p>
-    </section>
+      </ul>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>© <span id="year">2026</span> Zhiwei Xu · <a href="/">Personal blog</a></p>
+      <p>© <span id="year">2026</span> Zhiwei Xu · <a href="about/">About Me</a> · <a href="/">Personal blog</a></p>
     </div>
   </footer>
   <script>document.getElementById('year').textContent = new Date().getFullYear()</script>

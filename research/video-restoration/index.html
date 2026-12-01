@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Compressed Video Texture Restoration — Zhiwei Xu</title>
-  <meta name="description" content="Project page for “Decoupling Artifact Removal and Texture Recovery in Compressed Video”: visual comparisons on 4K HEVC-compressed video.">
+  <title>Restoring Texture in Compressed Video — Zhiwei Xu</title>
+  <meta name="description" content="Project page for “Restoring Texture in Compressed Video with Perceptual Refinement”: visual comparisons on 4K HEVC-compressed video.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/img/favicon.png">
   <link rel="stylesheet" href="../style.css">
@@ -73,7 +73,23 @@
     .metrics tr.ours th[scope=row] { color: var(--accent); font-weight: 600; }
     .metrics tr.ours td, .metrics tr.ours th { border-bottom: 2px solid var(--rule); }
 
+    .metrics.simple tbody th { text-align: left; font-weight: 400; white-space: nowrap; }
+    .metrics.simple tr.sep td, .metrics.simple tr.sep th { border-bottom: 2px solid var(--rule); }
+    .metrics.simple tr.ours th { color: var(--accent); font-weight: 600; }
+    h3 { margin-top: 1.75rem; }
+    .gallery.four thead th { position: static; }
+    .gallery.four img { display: block; width: 100%; height: auto; border-radius: 4px; }
+    .fourier { margin: 0 0 1rem; }
+    .direct-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+    .direct-grid figure { margin: 0; }
+    .direct-grid img { display: block; width: 100%; height: auto; border-radius: 4px; image-rendering: pixelated; }
+    .direct-grid figcaption { margin-top: .3rem; font-size: .78rem; line-height: 1.35; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .direct-grid .lab { display: block; min-height: 2.1em; font-weight: 700; color: var(--text); }
+    .direct-grid .m { display: block; }
+    .direct-grid li.ours .lab { color: var(--accent); }
+    .direct-grid li.ours img { outline: 2px solid var(--accent); outline-offset: 1px; }
     @media (max-width: 40rem) {
+      .direct-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .gallery { border-spacing: 3px; width: calc(100% + 6px); margin: 0 -3px 1.5rem; }
       .gallery thead th { top: 0; font-size: .72rem; padding: .3rem .1rem; }
       .gallery thead .rh { width: 3.4rem; }
@@ -93,7 +109,7 @@
           <li><a href="#quantitative">Results</a></li>
           <li><a href="#results">Visuals</a></li>
           <li><a href="#objectives">Objectives</a></li>
-          <li><a href="#ablation">Ablation</a></li>
+          <li><a href="#ablation">Why two stages?</a></li>
           <li><a href="/research/">Research <span aria-hidden="true">↩</span></a></li>
         </ul>
       </nav>
@@ -103,10 +119,10 @@
   <main id="main" tabindex="-1">
     <section class="paper-head wrap" aria-labelledby="paper-title">
       <p class="eyebrow">Video restoration · HEVC</p>
-      <h1 id="paper-title">Decoupling Artifact Removal and Texture Recovery in Compressed Video</h1>
+      <h1 id="paper-title">Restoring Texture in Compressed Video with Perceptual Refinement</h1>
       <p class="authors"><strong>Zhiwei Xu</strong>, <a href="https://www.hajim.rochester.edu/ece/people/faculty/sharma_gaurav/index.html">Gaurav Sharma</a>, <a href="https://www.eecs.northwestern.edu/~pappas/">Thrasyvoulos N. Pappas</a></p>
       <p class="affil">Northwestern University · University of Rochester</p>
-      <p class="venue">In preparation for <cite>Signal Processing: Image Communication</cite>, special issue on Extreme Super-Resolution</p>
+      <p class="venue">In preparation for <cite>Signal Processing: Image Communication</cite></p>
       <ul class="links" aria-label="Paper links">
         <li><span class="soon">Preprint — coming soon</span></li>
         <li><span class="soon">Code — coming soon</span></li>
@@ -118,17 +134,18 @@
     <section id="overview" class="wrap" aria-labelledby="overview-title">
       <h2 id="overview-title">Overview</h2>
       <p>
-        HEVC compression removes fine textures and adds blocking, ringing and mosquito noise.
-        Restoration networks suppress these artifacts well, but they tend to oversmooth texture-rich regions.
-        Adding a perceptual texture loss directly does not fix this, because textures and compression
-        artifacts share similar high-frequency characteristics.
+        HEVC makes 4K video deliverable through lossy compression, but at low bitrates it loses fine texture and adds
+        blocking, ringing and mosquito noise. Reconstruction-oriented restoration networks suppress the artifacts but
+        also smooth away visually important texture. Adding a perceptual texture loss directly is hard, because natural
+        texture and compression artifacts share similar high-frequency characteristics.
       </p>
       <p>
-        We decouple the two jobs. A conventional restoration backbone first removes the artifacts
-        (stage 1). A lightweight refinement network then recovers perceptually relevant texture, using the
-        compressed video as auxiliary guidance while constraining how far it moves from the stage-1
-        reconstruction (stage 2). We test it with three backbones (ShiftNet, BasicVSR++ and STDF) on
-        10 held-out 4K videos at HEVC CRF 32, 36 and 40.
+        We therefore separate artifact removal from texture recovery. A reconstruction-trained backbone first produces
+        an artifact-suppressed estimate (stage 1). With the backbone frozen, a lightweight refiner (0.1M parameters)
+        uses the compressed video as guidance and applies bounded residual corrections under a perceptual texture
+        objective. We test it with the ShiftNet, BasicVSR++ and STDF backbones on 10 held-out 4K videos at HEVC CRF
+        32, 36 and 40: refinement consistently improves VMAF, ST-GREED, LPIPS and DISTS over stage 1, at the cost of a
+        moderate PSNR reduction, and beats training the backbone directly with a texture loss.
       </p>
     </section>
 
@@ -162,6 +179,55 @@
         </tbody>
       </table>
       </div>
+
+      <h3>Across backbones</h3>
+      <p class="note">Each backbone gets its own refiner. Averaged over CRF 32, 36 and 40; bold marks the better result within each backbone.</p>
+      <div class="table-wrap">
+      <table class="metrics simple">
+        <caption class="sr-only">Cross-backbone results averaged over CRF 32, 36 and 40</caption>
+        <thead>
+          <tr><th scope="col">Stage</th>
+            <th scope="col">VMAF <span aria-label="higher is better">↑</span></th>
+            <th scope="col">ST-GREED <span aria-label="lower is better">↓</span></th>
+            <th scope="col">PSNR <span aria-label="higher is better">↑</span></th>
+            <th scope="col">LPIPS <span aria-label="lower is better">↓</span></th>
+            <th scope="col">DISTS <span aria-label="lower is better">↓</span></th>
+            <th scope="col">STSIM <span aria-label="lower is better">↓</span></th></tr>
+        </thead>
+        <tbody>
+          <tr class="sep"><th scope="row">HEVC input</th><td>67.267</td><td>20.146</td><td>34.630</td><td>0.3006</td><td>0.0972</td><td>3.248</td></tr>
+          <tr><th scope="row">ShiftNet-S (stage 1)</th><td>70.021</td><td>19.646</td><td><strong>35.190</strong></td><td>0.2990</td><td>0.1269</td><td>4.235</td></tr>
+          <tr class="ours"><th scope="row">+ Ours (refined)</th><td><strong>71.081</strong></td><td><strong>19.253</strong></td><td>34.542</td><td><strong>0.2889</strong></td><td><strong>0.0802</strong></td><td><strong>2.884</strong></td></tr>
+          <tr><th scope="row">BasicVSR++ (stage 1)</th><td>70.477</td><td>19.579</td><td><strong>35.171</strong></td><td>0.2879</td><td>0.1109</td><td>3.781</td></tr>
+          <tr class="ours"><th scope="row">+ Ours (refined)</th><td><strong>71.357</strong></td><td><strong>19.336</strong></td><td>34.607</td><td><strong>0.2853</strong></td><td><strong>0.0767</strong></td><td><strong>2.791</strong></td></tr>
+          <tr><th scope="row">STDF (stage 1)</th><td>69.352</td><td>20.741</td><td><strong>34.871</strong></td><td>0.3025</td><td>0.1173</td><td>3.818</td></tr>
+          <tr class="ours"><th scope="row">+ Ours (refined)</th><td><strong>71.296</strong></td><td><strong>20.462</strong></td><td>34.248</td><td><strong>0.2999</strong></td><td><strong>0.0774</strong></td><td><strong>2.627</strong></td></tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h3>What the refiner changes in frequency</h3>
+      <figure class="fourier">
+        <table class="gallery four">
+          <caption class="sr-only">Scarf crop at CRF 36 and the Fourier spectra of each version</caption>
+          <thead><tr><th scope="col">Ground truth</th><th scope="col">HEVC (CRF 36)</th><th scope="col">Stage 1</th><th scope="col" class="ours">Refined</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><img src="img/Scarf-1393-1366_gt.webp" width="346" height="346" loading="lazy" alt="Scarf crop, ground truth"></td>
+              <td><img src="img/Scarf-1393-1366_36-lq.webp" width="346" height="346" loading="lazy" alt="Scarf crop, HEVC CRF 36"></td>
+              <td><img src="img/Scarf-1393-1366_36-y0.webp" width="346" height="346" loading="lazy" alt="Scarf crop, stage 1"></td>
+              <td><img src="img/Scarf-1393-1366_36-y1.webp" width="346" height="346" loading="lazy" alt="Scarf crop, refined"></td>
+            </tr>
+            <tr>
+              <td><img src="img/fourier/gt.webp" width="346" height="346" loading="lazy" alt="Fourier spectrum of the ground truth"></td>
+              <td><img src="img/fourier/lq.webp" width="346" height="346" loading="lazy" alt="Fourier spectrum of the HEVC input"></td>
+              <td><img src="img/fourier/stage1.webp" width="346" height="346" loading="lazy" alt="Fourier spectrum of the stage-1 output"></td>
+              <td><img src="img/fourier/stage2.webp" width="346" height="346" loading="lazy" alt="Fourier spectrum of the refined output"></td>
+            </tr>
+          </tbody>
+        </table>
+        <figcaption class="note">Scarf at CRF 36. Bottom: centred log-magnitude Fourier spectra of each crop, on a shared intensity scale.</figcaption>
+      </figure>
     </section>
 
     <section id="results" class="wrap" aria-labelledby="results-title">
@@ -330,40 +396,54 @@
     </section>
 
     <section id="ablation" class="wrap" aria-labelledby="ablation-title">
-      <h2 id="ablation-title">Why decouple? Direct training vs. two stages</h2>
-      <p class="note">Training the ShiftNet-S backbone directly with a perceptual texture loss (with or without L1)
-        compared with our two-stage approach: an L1-trained backbone followed by bounded STSIM refinement. Scarf, CRF 36.</p>
-      <table class="gallery">
-        <caption class="sr-only">Ground truth, HEVC input, backbone trained with L1 plus STSIM, backbone trained with STSIM only, and ours</caption>
+      <h2 id="ablation-title">Why two stages? Direct training vs. refinement</h2>
+      <p class="note">The same ShiftNet-S backbone trained directly with L1, STSIM or both, fine-tuned from L1 with STSIM,
+        and our two-stage method (frozen L1 backbone + STSIM-trained refiner). Bold marks the best value among the restorations.</p>
+      <ul class="direct-grid" aria-label="Direct-training comparison on a foliage crop">
+          <li><figure>
+            <img src="img/direct/gt.webp" width="128" height="128" loading="lazy" alt="Foliage crop, Ground truth">
+            <figcaption><span class="lab">Ground truth</span><span class="m">reference</span></figcaption></figure></li>
+          <li><figure>
+            <img src="img/direct/lq.webp" width="128" height="128" loading="lazy" alt="Foliage crop, HEVC">
+            <figcaption><span class="lab">HEVC</span><span class="m">34.13 dB</span><span class="m">LPIPS 0.249</span><span class="m">STSIM 7.98</span></figcaption></figure></li>
+          <li><figure>
+            <img src="img/direct/l1.webp" width="128" height="128" loading="lazy" alt="Foliage crop, L1">
+            <figcaption><span class="lab">L1</span><span class="m"><strong>35.48 dB</strong></span><span class="m">LPIPS 0.224</span><span class="m">STSIM 9.55</span></figcaption></figure></li>
+          <li><figure>
+            <img src="img/direct/stsim.webp" width="128" height="128" loading="lazy" alt="Foliage crop, STSIM">
+            <figcaption><span class="lab">STSIM</span><span class="m">33.43 dB</span><span class="m">LPIPS 0.238</span><span class="m">STSIM 6.32</span></figcaption></figure></li>
+          <li><figure>
+            <img src="img/direct/l1stsim.webp" width="128" height="128" loading="lazy" alt="Foliage crop, L1 + STSIM">
+            <figcaption><span class="lab">L1 + STSIM</span><span class="m">33.80 dB</span><span class="m">LPIPS 0.255</span><span class="m">STSIM 6.49</span></figcaption></figure></li>
+          <li><figure>
+            <img src="img/direct/finetune.webp" width="128" height="128" loading="lazy" alt="Foliage crop, L1 → STSIM fine-tune">
+            <figcaption><span class="lab">L1 → STSIM fine-tune</span><span class="m">33.25 dB</span><span class="m">LPIPS 0.238</span><span class="m">STSIM 7.09</span></figcaption></figure></li>
+          <li class="ours"><figure>
+            <img src="img/direct/ours.webp" width="128" height="128" loading="lazy" alt="Foliage crop, Ours (two-stage)">
+            <figcaption><span class="lab">Ours (two-stage)</span><span class="m">33.69 dB</span><span class="m">LPIPS <strong>0.215</strong></span><span class="m">STSIM <strong>5.67</strong></span></figcaption></figure></li>
+      </ul>
+      <div class="table-wrap">
+      <table class="metrics simple">
+        <caption class="sr-only">Direct backbone training versus two-stage restoration, ShiftNet-S, averaged over CRF 32, 36 and 40</caption>
         <thead>
-          <tr>
-            <th scope="col" class="rh"><span class="sr-only">Crop</span></th>
-            <th scope="col">Ground truth</th>
-            <th scope="col">HEVC</th>
-            <th scope="col">L1 + STSIM backbone</th>
-            <th scope="col">STSIM backbone</th>
-            <th scope="col" class="ours">Ours (two-stage)</th>
-          </tr>
+          <tr><th scope="col">Strategy</th>
+            <th scope="col">VMAF <span aria-label="higher is better">↑</span></th>
+            <th scope="col">ST-GREED <span aria-label="lower is better">↓</span></th>
+            <th scope="col">PSNR <span aria-label="higher is better">↑</span></th>
+            <th scope="col">LPIPS <span aria-label="lower is better">↓</span></th>
+            <th scope="col">DISTS <span aria-label="lower is better">↓</span></th>
+            <th scope="col">STSIM <span aria-label="lower is better">↓</span></th></tr>
         </thead>
         <tbody>
-        <tr>
-          <th scope="row"><span class="vid">Scarf</span><span class="xy">(1393, 1366)</span></th>
-          <td><button type="button" class="cell" data-label="Ground truth"><img src="img/Scarf-1393-1366_gt.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (1393, 1366), Ground truth"></button></td>
-          <td><button type="button" class="cell" data-label="HEVC, CRF 36"><img src="img/Scarf-1393-1366_36-lq.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (1393, 1366), HEVC, CRF 36"></button></td>
-          <td><button type="button" class="cell" data-label="Backbone trained with L1 + STSIM"><img src="img/Scarf-1393-1366_36-y0_S_L1STSIM.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (1393, 1366), Backbone trained with L1 + STSIM"></button></td>
-          <td><button type="button" class="cell" data-label="Backbone trained with STSIM only"><img src="img/Scarf-1393-1366_36-y0_S_STSIM.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (1393, 1366), Backbone trained with STSIM only"></button></td>
-          <td><button type="button" class="cell" data-label="Ours: two-stage"><img src="img/Scarf-1393-1366_36-y1.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (1393, 1366), Ours: two-stage"></button></td>
-        </tr>
-        <tr>
-          <th scope="row"><span class="vid">Scarf</span><span class="xy">(2322, 692)</span></th>
-          <td><button type="button" class="cell" data-label="Ground truth"><img src="img/Scarf-2322-692_gt.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (2322, 692), Ground truth"></button></td>
-          <td><button type="button" class="cell" data-label="HEVC, CRF 36"><img src="img/Scarf-2322-692_36-lq.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (2322, 692), HEVC, CRF 36"></button></td>
-          <td><button type="button" class="cell" data-label="Backbone trained with L1 + STSIM"><img src="img/Scarf-2322-692_36-y0_S_L1STSIM.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (2322, 692), Backbone trained with L1 + STSIM"></button></td>
-          <td><button type="button" class="cell" data-label="Backbone trained with STSIM only"><img src="img/Scarf-2322-692_36-y0_S_STSIM.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (2322, 692), Backbone trained with STSIM only"></button></td>
-          <td><button type="button" class="cell" data-label="Ours: two-stage"><img src="img/Scarf-2322-692_36-y1.webp" width="346" height="346" loading="lazy" decoding="async" alt="Scarf crop at (2322, 692), Ours: two-stage"></button></td>
-        </tr>
+          <tr class="sep"><th scope="row">HEVC input</th><td>67.27</td><td>20.15</td><td>34.630</td><td>0.3006</td><td>0.0972</td><td>3.248</td></tr>
+          <tr><th scope="row">L1</th><td>70.02</td><td>19.65</td><td><strong>35.190</strong></td><td>0.2990</td><td>0.1269</td><td>4.235</td></tr>
+          <tr><th scope="row">L1 + STSIM</th><td>69.14</td><td>20.19</td><td>34.071</td><td>0.3045</td><td>0.0774</td><td>2.366</td></tr>
+          <tr class="sep"><th scope="row">STSIM</th><td>69.23</td><td>20.12</td><td>34.042</td><td>0.3036</td><td>0.0776</td><td><strong>2.353</strong></td></tr>
+          <tr><th scope="row">L1 → STSIM fine-tune</th><td>70.31</td><td>19.51</td><td>34.335</td><td>0.2974</td><td><strong>0.0767</strong></td><td>2.452</td></tr>
+          <tr class="ours"><th scope="row">L1 → STSIM refiner (ours)</th><td><strong>71.08</strong></td><td><strong>19.25</strong></td><td>34.542</td><td><strong>0.2889</strong></td><td>0.0802</td><td>2.884</td></tr>
         </tbody>
       </table>
+      </div>
     </section>
   </main>
 
