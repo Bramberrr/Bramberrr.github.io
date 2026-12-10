@@ -46,15 +46,15 @@
         <div class="marker-key">
           <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#555" stroke-width="2"/><circle cx="11" cy="11" r="4.5" fill="#888"/></svg>cluster center</span>
           <span><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11h14M11 4v14" stroke="#555" stroke-width="2.5"/></svg>centroid</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,2 13.1,8.1 19.6,8.2 14.4,12.1 16.3,18.3 11,14.6 5.7,18.3 7.6,12.1 2.4,8.2 8.9,8.1" fill="#FF0000"/></svg>cluster 5 texture where Proposed W beats Proposed W+</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,6 15.2,14.4 6.8,14.4" fill="#22E1E1"/><polygon points="11,1.5 19.5,18.5 2.5,18.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>cluster 3 texture where PS beats Proposed W+</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,2 13.1,8.1 19.6,8.2 14.4,12.1 16.3,18.3 11,14.6 5.7,18.3 7.6,12.1 2.4,8.2 8.9,8.1" fill="#0000E2"/></svg>cluster 5 texture where Proposed W beats Proposed W+</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,6 15.2,14.4 6.8,14.4" fill="#888"/><polygon points="11,1.5 19.5,18.5 2.5,18.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>texture where PS beats Proposed W+ (any cluster)</span>
         </div>
         <div class="plot-wrap">
           <svg id="plot-pca" viewBox="0 0 960 600" role="img" aria-label="PCA scatter of textures coloured by cluster"></svg>
         </div>
         <p class="plot-footer">
           Axes are the first two principal components of the 9 vote counts that the clustering used.
-          Right = PS performance decreases (Proposed W and Proposed W+ beat PS more often); up = more ties (especially Proposed W+ = Proposed W). ★ = cluster 5 texture where more participants chose Proposed W over Proposed W+; ▲ in a black triangle frame = cluster 3 texture where more chose PS over Proposed W+.
+          Right = PS performance decreases (Proposed W and Proposed W+ beat PS more often); up = more ties (especially Proposed W+ = Proposed W). ★ = cluster 5 texture where more participants chose Proposed W over Proposed W+; ▲ in a black triangle frame = texture (any cluster) where more participants chose PS over Proposed W+.
         </p>
       </article>
 
@@ -69,8 +69,8 @@
         <div class="marker-key">
           <span><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 11h18M2 7v8M20 7v8M11 2v18M7 2h8M7 20h8" stroke="#333" stroke-width="1.4" fill="none"/><circle cx="11" cy="11" r="5.5" fill="#888" stroke="#111" stroke-width="1.6"/></svg>cluster mean ± 1 SD</span>
           <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#555" stroke-width="2"/><circle cx="11" cy="11" r="4.5" fill="#888"/></svg>most prototypical texture</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,2 13.1,8.1 19.6,8.2 14.4,12.1 16.3,18.3 11,14.6 5.7,18.3 7.6,12.1 2.4,8.2 8.9,8.1" fill="#FF0000"/></svg>cluster 5, Proposed W &gt; Proposed W+</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,6 15.2,14.4 6.8,14.4" fill="#22E1E1"/><polygon points="11,1.5 19.5,18.5 2.5,18.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>cluster 3, PS &gt; Proposed W+</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,2 13.1,8.1 19.6,8.2 14.4,12.1 16.3,18.3 11,14.6 5.7,18.3 7.6,12.1 2.4,8.2 8.9,8.1" fill="#0000E2"/></svg>cluster 5, Proposed W &gt; Proposed W+</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,6 15.2,14.4 6.8,14.4" fill="#888"/><polygon points="11,1.5 19.5,18.5 2.5,18.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>PS &gt; Proposed W+ (any cluster)</span>
         </div>
         <div class="plot-wrap">
           <svg id="plot-prox" viewBox="0 0 960 760" role="img" aria-label="Proxscal map of textures with cluster means and three arrows"></svg>

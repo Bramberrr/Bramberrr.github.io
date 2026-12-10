@@ -5,7 +5,7 @@
   const N = DATA.subjects;
   const NS = "http://www.w3.org/2000/svg";
   // colours from the advisor's colors.pptx, cluster 1..5
-  const COLORS = ["#0000E2", "#FF9FFF", "#22E1E1", "#E7E600", "#FF0000"];
+  const COLORS = ["#FF9FFF", "#22E1E1", "#FF0000", "#E7E600", "#0000E2"]; // 1 pink, 2 cyan, 3 red, 4 yellow, 5 blue
   const LABEL = { gt: "GT", A: "Proposed W+", B: "Proposed W", C: "PS" };
   const SUB = { gt: "ground truth", A: "W+ latent space", B: "W latent space", C: "Portilla–Simoncelli" };
   // vote-bar colours from the advisor's colors (1).pptx: W+ blue, W cyan, PS red, tie grey
@@ -39,7 +39,7 @@
   const members = (c) => T.filter((t) => t.k5 === c).sort((a, b) => a.d5 - b.d5);
   const isCenter = (t) => members(t.k5)[0] === t;
   const isStar = (t) => t.k5 === 5 && t.f["B>A"] > t.f["A>B"];
-  const isTri = (t) => t.k5 === 3 && t.f["C>A"] > t.f["A>C"];
+  const isTri = (t) => t.f["C>A"] > t.f["A>C"]; // any cluster, as in the paper figure
   const zOrder = (t) => (isCenter(t) ? 2 : isStar(t) || isTri(t) ? 1 : 0);
   const imgHTML = (t, m) => t.sheet
     ? `<div class="crop q-${m}" role="img" aria-label="${LABEL[m]}" style="background-image:url(${t.sheet})"></div>`
