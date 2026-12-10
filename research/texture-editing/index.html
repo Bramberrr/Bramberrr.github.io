@@ -90,8 +90,6 @@
     <section class="paper-head wrap" aria-labelledby="paper-title">
       <p class="eyebrow">Perceptual texture attributes</p>
       <h1 id="paper-title">Calibrating Vision-Language Models for Perceptual Texture Attribute Editing</h1>
-      <p class="authors"><strong>Zhiwei Xu</strong>, <a href="https://www.eecs.northwestern.edu/~pappas/">Thrasyvoulos N. Pappas</a>, <a href="https://www.hajim.rochester.edu/ece/people/faculty/sharma_gaurav/index.html">Gaurav Sharma</a></p>
-      <p class="affil">Northwestern University · University of Rochester</p>
       <p class="venue">In preparation for ACM SIGGRAPH 2027</p>
       <ul class="links" aria-label="Paper links">
         <li><span class="soon">Paper — coming soon</span></li>
@@ -103,25 +101,11 @@
     <section id="overview" class="wrap" aria-labelledby="overview-title">
       <h2 id="overview-title">Overview</h2>
       <p>
-        We edit how a natural texture <em>looks</em>: we gradually increase or decrease a requested attribute
-        (glossiness, roughness or surface relief) while keeping the texture's identity and natural appearance,
-        and changing other attributes as little as possible.
+        This project edits how a natural texture looks: guided by text, it gradually increases or decreases the
+        texture's glossiness, roughness or surface relief while keeping its identity. Below are edits of photographs,
+        nine-step editing trajectories for each attribute (drag a slider or press Play), and a comparison with other
+        editing methods.
       </p>
-      <p>
-        A vision–language model (CLIP) both defines the attributes and tells us which ones are entangled: each
-        attribute is a text direction between its "high" and "low" descriptions, and the similarity between two
-        directions predicts how strongly they tend to change together. CLIP's image-side readout, however, is
-        unreliable for small edits within one image: it can reverse, or be fooled by colour and tone shortcuts.
-        We calibrate it with a small adapter on the frozen image encoder, trained so the readout follows measured
-        changes in the image. Text and image encoders stay frozen, and ImageNet accuracy is unchanged.
-      </p>
-      <p>
-        Each texture is reconstructed with a texture-trained StyleGAN3 and edited in StyleSpace. Small proximal
-        steps raise the calibrated readout of the target attribute, hold the other attributes in proportion to how
-        unrelated they are, and limit colour change.
-      </p>
-      <p class="note">Below: edits of photographs, nine-step trajectories from −4 to +4 for each attribute
-        (0 is the unedited reconstruction; drag a slider or press Play), and a comparison with other editing methods.</p>
     </section>
 
 
