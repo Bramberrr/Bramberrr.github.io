@@ -72,9 +72,9 @@
       
         <tags>
             
-            <tag> soft robotics </tag>
-            
             <tag> ROS </tag>
+            
+            <tag> soft robotics </tag>
             
             <tag> soft sensors </tag>
             
@@ -101,9 +101,9 @@
       
         <tags>
             
-            <tag> control theory </tag>
-            
             <tag> soft robotics </tag>
+            
+            <tag> control theory </tag>
             
             <tag> neural networks </tag>
             

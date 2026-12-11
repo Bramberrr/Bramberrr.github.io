@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Subjective voting — Texture Analysis/Synthesis</title>
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root{color-scheme:light} html,body{background:#f4f3ef}
+    img{max-width:100%} [hidden]{display:none!important}
+    .page-header{padding-top:16px;padding-bottom:12px}
+    main{padding-bottom:16px}
+  </style>
+</head>
+<body>
+    <header class="page-header">
+      <div class="controls">
+        <div class="seg" role="tablist" aria-label="View">
+          <button type="button" role="tab" data-view="pca" class="on">PCA map</button>
+          <button type="button" role="tab" data-view="prox">Proxscal map</button>
+        </div>
+        <div class="legend" id="legend"></div>
+        <span class="abc-key">PS = Portilla–Simoncelli · labels summarize each cluster's preference pattern</span>
+      </div>
+    </header>
+
+    <main>
+      <article class="chart-card wide" id="view-pca">
+        <div class="chart-heading">
+          <div>
+            <p class="chart-kicker">Cluster space</p>
+            <h2>All 202 textures on the PCA plane</h2>
+          </div>
+          <p id="pca-note"></p>
+        </div>
+        <div class="marker-key">
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#555" stroke-width="2"/><circle cx="11" cy="11" r="4.5" fill="#888"/></svg>cluster center</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11h14M11 4v14" stroke="#555" stroke-width="2.5"/></svg>centroid</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,2 13.1,8.1 19.6,8.2 14.4,12.1 16.3,18.3 11,14.6 5.7,18.3 7.6,12.1 2.4,8.2 8.9,8.1" fill="#0000E2"/></svg>cluster 5 texture where Proposed W beats Proposed W+</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,6 15.2,14.4 6.8,14.4" fill="#888"/><polygon points="11,1.5 19.5,18.5 2.5,18.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>texture where PS beats Proposed W+ (any cluster)</span>
+        </div>
+        <div class="plot-wrap">
+          <svg id="plot-pca" viewBox="0 0 960 600" role="img" aria-label="PCA scatter of textures coloured by cluster"></svg>
+        </div>
+        <p class="plot-footer">
+          Axes are the first two principal components of the 9 vote counts that the clustering used.
+          Right = PS performance decreases (Proposed W and Proposed W+ beat PS more often); up = more ties (especially Proposed W+ = Proposed W). ★ = cluster 5 texture where more participants chose Proposed W over Proposed W+; ▲ in a black triangle frame = texture (any cluster) where more participants chose PS over Proposed W+.
+        </p>
+      </article>
+
+      <article class="chart-card wide" id="view-prox" hidden>
+        <div class="chart-heading">
+          <div>
+            <p class="chart-kicker">Proxscal solution</p>
+            <h2>Three directions out of “no preference”</h2>
+          </div>
+          <p>2-D Proxscal (SPSS multidimensional scaling) coordinates of the 202 textures</p>
+        </div>
+        <div class="marker-key">
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 11h18M2 7v8M20 7v8M11 2v18M7 2h8M7 20h8" stroke="#333" stroke-width="1.4" fill="none"/><circle cx="11" cy="11" r="5.5" fill="#888" stroke="#111" stroke-width="1.6"/></svg>cluster mean ± 1 SD</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#555" stroke-width="2"/><circle cx="11" cy="11" r="4.5" fill="#888"/></svg>most prototypical texture</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,2 13.1,8.1 19.6,8.2 14.4,12.1 16.3,18.3 11,14.6 5.7,18.3 7.6,12.1 2.4,8.2 8.9,8.1" fill="#0000E2"/></svg>cluster 5, Proposed W &gt; Proposed W+</span>
+          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,6 15.2,14.4 6.8,14.4" fill="#888"/><polygon points="11,1.5 19.5,18.5 2.5,18.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>PS &gt; Proposed W+ (any cluster)</span>
+        </div>
+        <div class="plot-wrap">
+          <svg id="plot-prox" viewBox="0 0 960 760" role="img" aria-label="Proxscal map of textures with cluster means and three arrows"></svg>
+        </div>
+        <p class="plot-footer">
+          Coordinates are Proxscal object points (one per texture, from the same 9 vote counts). Large dots are the cluster means with ±1 SD bars.
+          The arrows show the interpretation: starting from cluster 4 (Proposed W+ = PS = Proposed W, no preference), one direction leads through cluster 2 to cluster 5 (Proposed W+ and Proposed W increasingly preferred over PS),
+          a nearly orthogonal one leads to cluster 3 (Proposed W+ and PS preferred over Proposed W), and the one in between leads to cluster 1 (Proposed W+ preferred over both).
+          This map is essentially the PCA map rotated by 180° (r = −0.998 for dimension 1, −0.907 for dimension 2). Texture #185 sits far above the rest of cluster 4 and alone inflates that cluster's vertical SD (0.49; 0.27 without it).
+        </p>
+
+        <section class="protos">
+          <h3>Textures of interest — the most prototypical texture of each cluster</h3>
+          <p class="protos-sub">Lowest distance to the cluster center in the K-means solution. Click a texture for the full card.</p>
+          <div class="proto-grid" id="proto-grid"></div>
+        </section>
+      </article>
+    </main>
+
+    <div class="hover-tip" id="hover-tip" hidden></div>
+
+    <aside class="card" id="card" hidden aria-live="polite">
+      <div class="card-top">
+        <div>
+          <p class="card-kicker" id="card-kicker"></p>
+          <h2 id="card-title"></h2>
+        </div>
+        <button type="button" class="close" id="card-close" aria-label="Close">×</button>
+      </div>
+      <div class="card-images" id="card-images"></div>
+      <div class="card-bars" id="card-bars"></div>
+      <div class="card-nav">
+        <button type="button" id="card-prev">← Previous in cluster</button>
+        <span id="card-pos"></span>
+        <button type="button" id="card-next">Next in cluster →</button>
+      </div>
+    </aside>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

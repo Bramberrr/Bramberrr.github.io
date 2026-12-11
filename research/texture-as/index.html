@@ -3,113 +3,141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Interactive Results of Texture Analysis/Synthesis — Zhiwei Xu</title>
-  <meta name="color-scheme" content="light">
+  <title>Deep-Learned Texture Analysis/Synthesis — Zhiwei Xu</title>
+  <meta name="description" content="Project page for “Deep-Learned Texture Analysis/Synthesis Finally Beats Traditional Techniques”: visual comparisons with Portilla–Simoncelli and an interactive map of the subjective voting study.">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/img/favicon.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="../style.css">
   <style>
-    :root{color-scheme:light} html,body{background:#f4f3ef}
-    img{max-width:100%} [hidden]{display:none!important}
-    .back{margin:0 0 14px;font-size:13px}
-    .back a{color:#2f6fb2;text-decoration:none;font-weight:600}
-    .back a:hover{text-decoration:underline}
+    .paper-head { padding-top: 3rem; padding-bottom: 1.5rem; text-align: center; }
+    .paper-head h1 { max-width: 46rem; margin: .25rem auto .9rem; }
+    .paper-head .links { justify-content: center; }
+    .links .soon {
+      display: inline-block; padding: .4rem .9rem; border: 1px dashed var(--muted); border-radius: 999px;
+      color: var(--muted); font-weight: 600; font-size: .95rem;
+    }
+    .note { color: var(--muted); font-size: .95rem; }
+    .gallery { border-collapse: separate; border-spacing: 6px; table-layout: fixed; margin: 0 -6px; width: calc(100% + 12px); }
+    .gallery thead th {
+      position: sticky; top: 3.4rem; z-index: 2; padding: .45rem .25rem; background: var(--bg);
+      border-bottom: 2px solid var(--accent); font-size: .95rem; text-align: center;
+    }
+    .gallery thead th.ours { color: var(--accent); }
+    .gallery td { padding: 0; }
+    .gallery img { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--rule); }
+    /* the voting map is a self-contained page, embedded at the height of its content */
+    .vote-frame { display: block; width: 100%; height: 1150px; border: 1px solid var(--rule); border-radius: 12px; background: #f4f3ef; }
+    @media (max-width: 40rem) {
+      .gallery { border-spacing: 3px; margin: 0 -3px; width: calc(100% + 6px); }
+      .gallery thead th { top: 0; font-size: .8rem; padding: .35rem .1rem; }
+    }
   </style>
 </head>
 <body>
-    <header class="page-header">
-      <p class="back"><a href="../">← Research</a></p>
-      <p class="eyebrow">Deep-Learned Texture Analysis/Synthesis Finally Beats Traditional Techniques</p>
-      <h1>Interactive results of texture analysis/synthesis</h1>
-      <p class="lede">
-        From the 22-participant ranking study: K-means texture clusters (K = 5). Each dot is one of the 202 textures, coloured by cluster. Ringed dots are cluster centers
-        (the texture nearest each centroid). Click a dot to compare GT, Proposed W+, Proposed W and PS.
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/research/">Zhiwei Xu</a>
+      <nav aria-label="Page">
+        <ul class="nav-list">
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#results">Visual results</a></li>
+          <li><a href="#voting">Subjective voting</a></li>
+          <li><a href="/research/">Research <span aria-hidden="true">↩</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="paper-head wrap" aria-labelledby="paper-title">
+      <p class="eyebrow">Texture analysis / synthesis</p>
+      <h1 id="paper-title">Deep-Learned Texture Analysis/Synthesis Finally Beats Traditional Techniques</h1>
+      <ul class="links" aria-label="Paper links">
+        <li><span class="soon">Paper — coming soon</span></li>
+        <li><span class="soon">Code — coming soon</span></li>
+        <li><span class="soon">Dataset — coming soon</span></li>
+        <li><a href="/research/">Back to research</a></li>
+      </ul>
+    </section>
+
+    <section id="overview" class="wrap" aria-labelledby="overview-title">
+      <h2 id="overview-title">Overview</h2>
+      <p>
+        This project revisits texture analysis/synthesis with a texture-trained StyleGAN3: a texture is analyzed into a
+        compact latent code (in the W or W+ space) and synthesized back from it. In a subjective study, observers
+        preferred our reconstructions to those of the classical Portilla–Simoncelli (PS) model.
       </p>
-      <div class="controls">
-        <div class="seg" role="tablist" aria-label="View">
-          <button type="button" role="tab" data-view="pca" class="on">PCA map</button>
-          <button type="button" role="tab" data-view="prox">Proxscal map</button>
-        </div>
-        <div class="legend" id="legend"></div>
-        <span class="abc-key">PS = Portilla–Simoncelli · labels summarize each cluster's preference pattern</span>
-      </div>
-    </header>
+    </section>
 
-    <main>
-      <article class="chart-card wide" id="view-pca">
-        <div class="chart-heading">
-          <div>
-            <p class="chart-kicker">Cluster space</p>
-            <h2>All 202 textures on the PCA plane</h2>
-          </div>
-          <p id="pca-note"></p>
-        </div>
-        <div class="marker-key">
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#555" stroke-width="2"/><circle cx="11" cy="11" r="4.5" fill="#888"/></svg>cluster center</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><path d="M4 11h14M11 4v14" stroke="#555" stroke-width="2.5"/></svg>centroid</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,2 13.1,8.1 19.6,8.2 14.4,12.1 16.3,18.3 11,14.6 5.7,18.3 7.6,12.1 2.4,8.2 8.9,8.1" fill="#0000E2"/></svg>cluster 5 texture where Proposed W beats Proposed W+</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,6 15.2,14.4 6.8,14.4" fill="#888"/><polygon points="11,1.5 19.5,18.5 2.5,18.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>texture where PS beats Proposed W+ (any cluster)</span>
-        </div>
-        <div class="plot-wrap">
-          <svg id="plot-pca" viewBox="0 0 960 600" role="img" aria-label="PCA scatter of textures coloured by cluster"></svg>
-        </div>
-        <p class="plot-footer">
-          Axes are the first two principal components of the 9 vote counts that the clustering used.
-          Right = PS performance decreases (Proposed W and Proposed W+ beat PS more often); up = more ties (especially Proposed W+ = Proposed W). ★ = cluster 5 texture where more participants chose Proposed W over Proposed W+; ▲ in a black triangle frame = texture (any cluster) where more participants chose PS over Proposed W+.
-        </p>
-      </article>
+    <section id="results" class="wrap" aria-labelledby="results-title">
+      <h2 id="results-title">Visual results</h2>
+      <p class="note">Reconstructions of 20 textures from the external test set, none of which were seen during training.
+        Each row is one texture.</p>
+      <table class="gallery">
+        <caption class="sr-only">Original textures and their reconstructions by Portilla–Simoncelli, Proposed W and Proposed W+</caption>
+        <thead>
+          <tr>
+            <th scope="col">Original</th>
+            <th scope="col">PS</th>
+            <th scope="col" class="ours">Proposed W</th>
+            <th scope="col" class="ours">Proposed W+</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><img src="img/t01-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 1, original"></td><td><img src="img/t01-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 1, Portilla–Simoncelli"></td><td><img src="img/t01-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 1, Proposed W"></td><td><img src="img/t01-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 1, Proposed W+"></td></tr>
+          <tr><td><img src="img/t02-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 2, original"></td><td><img src="img/t02-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 2, Portilla–Simoncelli"></td><td><img src="img/t02-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 2, Proposed W"></td><td><img src="img/t02-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 2, Proposed W+"></td></tr>
+          <tr><td><img src="img/t03-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 3, original"></td><td><img src="img/t03-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 3, Portilla–Simoncelli"></td><td><img src="img/t03-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 3, Proposed W"></td><td><img src="img/t03-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 3, Proposed W+"></td></tr>
+          <tr><td><img src="img/t04-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 4, original"></td><td><img src="img/t04-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 4, Portilla–Simoncelli"></td><td><img src="img/t04-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 4, Proposed W"></td><td><img src="img/t04-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 4, Proposed W+"></td></tr>
+          <tr><td><img src="img/t05-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 5, original"></td><td><img src="img/t05-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 5, Portilla–Simoncelli"></td><td><img src="img/t05-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 5, Proposed W"></td><td><img src="img/t05-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 5, Proposed W+"></td></tr>
+          <tr><td><img src="img/t06-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 6, original"></td><td><img src="img/t06-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 6, Portilla–Simoncelli"></td><td><img src="img/t06-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 6, Proposed W"></td><td><img src="img/t06-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 6, Proposed W+"></td></tr>
+          <tr><td><img src="img/t07-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 7, original"></td><td><img src="img/t07-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 7, Portilla–Simoncelli"></td><td><img src="img/t07-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 7, Proposed W"></td><td><img src="img/t07-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 7, Proposed W+"></td></tr>
+          <tr><td><img src="img/t08-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 8, original"></td><td><img src="img/t08-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 8, Portilla–Simoncelli"></td><td><img src="img/t08-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 8, Proposed W"></td><td><img src="img/t08-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 8, Proposed W+"></td></tr>
+          <tr><td><img src="img/t09-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 9, original"></td><td><img src="img/t09-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 9, Portilla–Simoncelli"></td><td><img src="img/t09-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 9, Proposed W"></td><td><img src="img/t09-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 9, Proposed W+"></td></tr>
+          <tr><td><img src="img/t10-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 10, original"></td><td><img src="img/t10-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 10, Portilla–Simoncelli"></td><td><img src="img/t10-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 10, Proposed W"></td><td><img src="img/t10-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 10, Proposed W+"></td></tr>
+          <tr><td><img src="img/t11-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 11, original"></td><td><img src="img/t11-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 11, Portilla–Simoncelli"></td><td><img src="img/t11-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 11, Proposed W"></td><td><img src="img/t11-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 11, Proposed W+"></td></tr>
+          <tr><td><img src="img/t12-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 12, original"></td><td><img src="img/t12-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 12, Portilla–Simoncelli"></td><td><img src="img/t12-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 12, Proposed W"></td><td><img src="img/t12-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 12, Proposed W+"></td></tr>
+          <tr><td><img src="img/t13-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 13, original"></td><td><img src="img/t13-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 13, Portilla–Simoncelli"></td><td><img src="img/t13-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 13, Proposed W"></td><td><img src="img/t13-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 13, Proposed W+"></td></tr>
+          <tr><td><img src="img/t14-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 14, original"></td><td><img src="img/t14-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 14, Portilla–Simoncelli"></td><td><img src="img/t14-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 14, Proposed W"></td><td><img src="img/t14-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 14, Proposed W+"></td></tr>
+          <tr><td><img src="img/t15-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 15, original"></td><td><img src="img/t15-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 15, Portilla–Simoncelli"></td><td><img src="img/t15-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 15, Proposed W"></td><td><img src="img/t15-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 15, Proposed W+"></td></tr>
+          <tr><td><img src="img/t16-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 16, original"></td><td><img src="img/t16-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 16, Portilla–Simoncelli"></td><td><img src="img/t16-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 16, Proposed W"></td><td><img src="img/t16-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 16, Proposed W+"></td></tr>
+          <tr><td><img src="img/t17-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 17, original"></td><td><img src="img/t17-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 17, Portilla–Simoncelli"></td><td><img src="img/t17-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 17, Proposed W"></td><td><img src="img/t17-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 17, Proposed W+"></td></tr>
+          <tr><td><img src="img/t18-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 18, original"></td><td><img src="img/t18-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 18, Portilla–Simoncelli"></td><td><img src="img/t18-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 18, Proposed W"></td><td><img src="img/t18-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 18, Proposed W+"></td></tr>
+          <tr><td><img src="img/t19-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 19, original"></td><td><img src="img/t19-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 19, Portilla–Simoncelli"></td><td><img src="img/t19-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 19, Proposed W"></td><td><img src="img/t19-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 19, Proposed W+"></td></tr>
+          <tr><td><img src="img/t20-orig.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 20, original"></td><td><img src="img/t20-ps.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 20, Portilla–Simoncelli"></td><td><img src="img/t20-w.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 20, Proposed W"></td><td><img src="img/t20-wplus.webp" width="256" height="256" loading="lazy" decoding="async" alt="Texture 20, Proposed W+"></td></tr>
+        </tbody>
+      </table>
+    </section>
 
-      <article class="chart-card wide" id="view-prox" hidden>
-        <div class="chart-heading">
-          <div>
-            <p class="chart-kicker">Proxscal solution</p>
-            <h2>Three directions out of “no preference”</h2>
-          </div>
-          <p>2-D Proxscal (SPSS multidimensional scaling) coordinates of the 202 textures</p>
-        </div>
-        <div class="marker-key">
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><path d="M2 11h18M2 7v8M20 7v8M11 2v18M7 2h8M7 20h8" stroke="#333" stroke-width="1.4" fill="none"/><circle cx="11" cy="11" r="5.5" fill="#888" stroke="#111" stroke-width="1.6"/></svg>cluster mean ± 1 SD</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="8" fill="none" stroke="#555" stroke-width="2"/><circle cx="11" cy="11" r="4.5" fill="#888"/></svg>most prototypical texture</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,2 13.1,8.1 19.6,8.2 14.4,12.1 16.3,18.3 11,14.6 5.7,18.3 7.6,12.1 2.4,8.2 8.9,8.1" fill="#0000E2"/></svg>cluster 5, Proposed W &gt; Proposed W+</span>
-          <span><svg width="22" height="22" viewBox="0 0 22 22"><polygon points="11,6 15.2,14.4 6.8,14.4" fill="#888"/><polygon points="11,1.5 19.5,18.5 2.5,18.5" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg>PS &gt; Proposed W+ (any cluster)</span>
-        </div>
-        <div class="plot-wrap">
-          <svg id="plot-prox" viewBox="0 0 960 760" role="img" aria-label="Proxscal map of textures with cluster means and three arrows"></svg>
-        </div>
-        <p class="plot-footer">
-          Coordinates are Proxscal object points (one per texture, from the same 9 vote counts). Large dots are the cluster means with ±1 SD bars.
-          The arrows show the interpretation: starting from cluster 4 (Proposed W+ = PS = Proposed W, no preference), one direction leads through cluster 2 to cluster 5 (Proposed W+ and Proposed W increasingly preferred over PS),
-          a nearly orthogonal one leads to cluster 3 (Proposed W+ and PS preferred over Proposed W), and the one in between leads to cluster 1 (Proposed W+ preferred over both).
-          This map is essentially the PCA map rotated by 180° (r = −0.998 for dimension 1, −0.907 for dimension 2). Texture #185 sits far above the rest of cluster 4 and alone inflates that cluster's vertical SD (0.49; 0.27 without it).
-        </p>
+    <section id="voting" class="wrap" aria-labelledby="voting-title">
+      <h2 id="voting-title">Subjective voting</h2>
+      <p class="note">22 observers compared the reconstructions of 202 textures by Proposed W+, Proposed W and PS with
+        the original. Each dot is one texture, placed by its pairwise vote counts (first two principal components of the
+        nine counts) and coloured by K-means cluster (K = 5); ringed dots are cluster centers. Click a dot to see the
+        texture and its votes. <a href="voting/">Open the map on its own page</a>.</p>
+      <iframe class="vote-frame" id="vote-frame" src="voting/" title="Interactive map of the subjective voting results" scrolling="no"></iframe>
+    </section>
+  </main>
 
-        <section class="protos">
-          <h3>Textures of interest — the most prototypical texture of each cluster</h3>
-          <p class="protos-sub">Lowest distance to the cluster center in the K-means solution. Click a texture for the full card.</p>
-          <div class="proto-grid" id="proto-grid"></div>
-        </section>
-      </article>
-    </main>
-
-    <div class="hover-tip" id="hover-tip" hidden></div>
-
-    <aside class="card" id="card" hidden aria-live="polite">
-      <div class="card-top">
-        <div>
-          <p class="card-kicker" id="card-kicker"></p>
-          <h2 id="card-title"></h2>
-        </div>
-        <button type="button" class="close" id="card-close" aria-label="Close">×</button>
-      </div>
-      <div class="card-images" id="card-images"></div>
-      <div class="card-bars" id="card-bars"></div>
-      <div class="card-nav">
-        <button type="button" id="card-prev">← Previous in cluster</button>
-        <span id="card-pos"></span>
-        <button type="button" id="card-next">Next in cluster →</button>
-      </div>
-    </aside>
-
-    <script src="data.js"></script>
-    <script src="app.js"></script>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© <span id="year">2026</span> Zhiwei Xu · <a href="/research/">Research</a> · <a href="/">Personal blog</a></p>
+    </div>
+  </footer>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    // size the embedded map to its content (same origin), so it scrolls with the page
+    (function () {
+      var f = document.getElementById('vote-frame');
+      function fit() {
+        try { f.style.height = '1px'; f.style.height = f.contentDocument.documentElement.scrollHeight + 'px'; } catch (e) {}
+      }
+      f.addEventListener('load', function () {
+        fit();
+        try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) {}
+      });
+    })();
+  </script>
 </body>
 </html>
