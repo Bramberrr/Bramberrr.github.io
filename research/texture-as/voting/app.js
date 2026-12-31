@@ -5,7 +5,7 @@
   const N = DATA.subjects;
   const NS = "http://www.w3.org/2000/svg";
   // colours from the advisor's colors.pptx, cluster 1..5
-  const COLORS = ["#FF9FFF", "#22E1E1", "#FF0000", "#E7E600", "#0000E2"]; // 1 pink, 2 cyan, 3 red, 4 yellow, 5 blue
+  const COLORS = ["#FF9FFF", "#22E1E1", "#D95F02", "#E7E600", "#0000E2"]; // 1 pink, 2 cyan, 3 dark orange, 4 yellow, 5 blue
   const LABEL = { gt: "GT", A: "Proposed W+", B: "Proposed W", C: "PS" };
   const SUB = { gt: "ground truth", A: "W+ latent space", B: "W latent space", C: "Portilla–Simoncelli" };
   // vote-bar colours from the advisor's colors (1).pptx: W+ blue, W cyan, PS red, tie grey
@@ -18,15 +18,12 @@
   ];
   // summary of each K = 5 cluster (Proxscal interpretation.pdf); A = W+, B = W, C = PS
   const PATTERN = { 1: "A>{C=B}", 2: "{A=B}>C", 3: "{A=C}>B", 4: "{A=C=B}", 5: "{A=B}>>C" };
-  const PROTO = new Set(Object.values(DATA.prototypes || {}).map(Number));
-  const state = { view: "pca", hidden: new Set(), active: null };
+  const state = { hidden: new Set(), active: null };
 
   const pretty = (p) => p.replace(/A/g, "W+").replace(/B/g, "W").replace(/C/g, "PS")
     .replace(/>>/g, " ≫ ").replace(/>/g, " > ").replace(/=/g, " = ");
   const readable = (p) => p.replace(/A/g, "Proposed W+").replace(/B/g, "Proposed W").replace(/C/g, "PS")
     .replace(/>>/g, " ≫ ").replace(/>/g, " > ").replace(/=/g, " = ");
-  // PCA label anchors (PCA units), placed in empty space near each cluster
-  const LABEL_AT = { 1: [-23, -13], 2: [8.5, 20], 3: [-25.5, 8.5], 4: [-23.5, 22], 5: [15, -12.5] };
 
   const svgEl = (name, attrs = {}, text) => {
     const n = document.createElementNS(NS, name);
@@ -38,9 +35,7 @@
   const color = (c) => COLORS[(c - 1) % COLORS.length];
   const members = (c) => T.filter((t) => t.k5 === c).sort((a, b) => a.d5 - b.d5);
   const isCenter = (t) => members(t.k5)[0] === t;
-  const isStar = (t) => t.k5 === 5 && t.f["B>A"] > t.f["A>B"];
-  const isTri = (t) => t.f["C>A"] > t.f["A>C"]; // any cluster, as in the paper figure
-  const zOrder = (t) => (isCenter(t) ? 2 : isStar(t) || isTri(t) ? 1 : 0);
+  const psWins = (t) => t.f["C>A"] > t.f["A>C"]; // more participants chose PS over W+
   const imgHTML = (t, m) => t.sheet
     ? `<div class="crop q-${m}" role="img" aria-label="${LABEL[m]}" style="background-image:url(${t.sheet})"></div>`
     : `<a href="${t.img[m]}" target="_blank" rel="noreferrer"><img src="${t.img[m]}" alt="${LABEL[m]}"></a>`;
@@ -48,33 +43,18 @@
     ? `<span class="crop q-gt" style="background-image:url(${t.sheet})"></span>`
     : `<img src="${t.img.gt}" alt="">`;
 
-  // ── dots shared by both maps ───────────────────────────────────────────────
+  // ── dots ───────────────────────────────────────────────────────────────────
+  // PS preferred over W+: white-edged square (cluster 3) or black-ringed dot (cluster 4)
   function addDot(svg, t, x, y, r) {
     const c = t.k5;
-    const g = svgEl("g", { class: "dot", tabindex: "0", role: "button", "data-n": t.n, "data-c": c });
-    const center = isCenter(t);
-    if (center) {
-      g.classList.add("center");
-      g.append(svgEl("circle", { class: "ring", cx: x, cy: y, r: r + 4.5, style: `stroke:${color(c)}` }));
-    }
-    const rr = center ? r + 1.5 : r;
-    if (isStar(t)) {
-      const R = rr * 1.9, ri = R * 0.42;
-      const pts = Array.from({ length: 10 }, (_, i) => {
-        const a = -Math.PI / 2 + (i * Math.PI) / 5, rad = i % 2 ? ri : R;
-        return `${(x + rad * Math.cos(a)).toFixed(2)},${(y + rad * Math.sin(a)).toFixed(2)}`;
-      }).join(" ");
-      g.append(svgEl("polygon", { class: "star", points: pts, fill: color(c) }));
-    } else if (isTri(t)) {
-      const tri = (R) => [0, 1, 2].map((i) => {
-        const a = -Math.PI / 2 + (i * 2 * Math.PI) / 3;
-        return `${(x + R * Math.cos(a)).toFixed(2)},${(y + R * 0.15 + R * Math.sin(a)).toFixed(2)}`;
-      }).join(" ");
-      const R = rr * 1.75;
-      g.append(svgEl("polygon", { class: "tri", points: tri(R), fill: color(c) }));
-      g.append(svgEl("polygon", { class: "ring", points: tri(R + 4.2), style: "fill:none;stroke:#000;stroke-width:1.6;stroke-linejoin:round" }));
+    const g = svgEl("g", { class: "dot", tabindex: "0", role: "button", "aria-label": `Texture ${t.n}, cluster ${c}`, "data-n": t.n, "data-c": c });
+    if (psWins(t) && c === 3) {
+      const h = r * 1.03;
+      g.append(svgEl("rect", { class: "sq", x: x - h, y: y - h, width: 2 * h, height: 2 * h, fill: color(c) }));
+    } else if (psWins(t)) {
+      g.append(svgEl("circle", { class: "psw", cx: x, cy: y, r: r * 1.06, fill: color(c) }));
     } else {
-      g.append(svgEl("circle", { cx: x, cy: y, r: rr, fill: color(c), "fill-opacity": 0.85 }));
+      g.append(svgEl("circle", { cx: x, cy: y, r, fill: color(c), "fill-opacity": 0.85 }));
     }
     const open = (e) => { e.preventDefault(); e.stopPropagation(); openCard(t, e); };
     g.addEventListener("click", open);
@@ -84,170 +64,88 @@
     g.addEventListener("pointerleave", hideTip);
     svg.append(g);
   }
-  const byZ = () => [...T].sort((a, b) => zOrder(a) - zOrder(b));
 
   // ── PCA map ────────────────────────────────────────────────────────────────
+  // square plot, both axes from -29 to 29 on the same scale, only 0 labelled, no grid, no legend;
+  // arrows = direction in which D(W+,PS) and D(W+,W) increase (linear regression of D on PC1, PC2)
+  const LABEL_AT = { 1: [0.3, -19.5], 2: [17, 15], 3: [-22, -19], 4: [2.5, 25], 5: [21.5, -10.5] };
+  function fitD(key) {
+    const n = T.length, mx = T.reduce((a, t) => a + t.pc[0], 0) / n, my = T.reduce((a, t) => a + t.pc[1], 0) / n;
+    const md = T.reduce((a, t) => a + t.D[key], 0) / n;
+    let sxx = 0, syy = 0, sxy = 0, cx = 0, cy = 0, sdd = 0;
+    for (const t of T) {
+      const x = t.pc[0] - mx, y = t.pc[1] - my, d = t.D[key] - md;
+      sxx += x * x; syy += y * y; sxy += x * y; cx += x * d; cy += y * d; sdd += d * d;
+    }
+    const det = sxx * syy - sxy * sxy;
+    const b1 = (syy * cx - sxy * cy) / det, b2 = (sxx * cy - sxy * cx) / det;
+    return { b1, b2, r2: (b1 * cx + b2 * cy) / sdd };
+  }
   function drawPCA() {
     const svg = document.getElementById("plot-pca");
     svg.replaceChildren();
-    const W = 960, H = 600, m = { l: 56, r: 20, t: 16, b: 46 };
-    const xs = T.map((t) => t.pc[0]), ys = T.map((t) => t.pc[1]);
-    const pad = (lo, hi) => [lo - (hi - lo) * 0.05, hi + (hi - lo) * 0.05];
-    const [x0, x1] = pad(Math.min(...xs), Math.max(...xs));
-    const [y0, y1] = pad(Math.min(...ys), Math.max(...ys));
-    const sx = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
-    const sy = (v) => H - m.b - ((v - y0) / (y1 - y0)) * (H - m.t - m.b);
+    const LIM = 29, P = 600, m = { l: 44, r: 16, t: 12, b: 48 };
+    const W = m.l + P + m.r, H = m.t + P + m.b;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.maxWidth = "760px";
+    svg.style.margin = "0 auto";
+    const sx = (v) => m.l + ((v + LIM) / (2 * LIM)) * P;
+    const sy = (v) => m.t + ((LIM - v) / (2 * LIM)) * P;
 
-    const step = 5;
-    for (let v = Math.ceil(x0 / step) * step; v <= x1; v += step) {
-      svg.append(svgEl("line", { x1: sx(v), x2: sx(v), y1: m.t, y2: H - m.b, class: "grid-line" }));
-      svg.append(svgEl("text", { x: sx(v), y: H - m.b + 14, "text-anchor": "middle", class: "tick" }, v));
-    }
-    for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) {
-      svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: "grid-line" }));
-      svg.append(svgEl("text", { x: m.l - 8, y: sy(v) + 3, "text-anchor": "end", class: "tick" }, v));
-    }
-    svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, class: "axis-line" }));
-    svg.append(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: H - m.b, class: "axis-line" }));
+    svg.append(svgEl("line", { x1: sx(0), x2: sx(0), y1: m.t, y2: m.t + P, class: "axis-line" }));
+    svg.append(svgEl("line", { x1: m.l, x2: m.l + P, y1: sy(0), y2: sy(0), class: "axis-line" }));
+    svg.append(svgEl("line", { x1: m.l, x2: m.l + P, y1: m.t + P, y2: m.t + P, class: "axis-line" }));
+    svg.append(svgEl("line", { x1: m.l, x2: m.l, y1: m.t, y2: m.t + P, class: "axis-line" }));
+    svg.append(svgEl("text", { x: sx(0), y: m.t + P + 16, "text-anchor": "middle", class: "tick pz" }, "0"));
+    svg.append(svgEl("text", { x: m.l - 7, y: sy(0) + 4, "text-anchor": "end", class: "tick pz" }, "0"));
     const ev = DATA.pca.explained;
-    svg.append(svgEl("text", { x: W - m.r, y: H - 8, "text-anchor": "end", class: "axis-label" },
-      `PC1 (${(ev[0] * 100).toFixed(0)}%) → PS performance decreases`));
-    svg.append(svgEl("text", { x: 14, y: m.t + 4, "text-anchor": "end", class: "axis-label",
-      transform: `rotate(-90 14 ${m.t + 4})` }, `PC2 (${(ev[1] * 100).toFixed(0)}%) → more ties`));
+    svg.append(svgEl("text", { x: sx(0), y: H - 10, "text-anchor": "middle", class: "axis-label pl" },
+      `PC1 (${(ev[0] * 100).toFixed(1)}%) → PS performance decreases`));
+    svg.append(svgEl("text", { x: 16, y: sy(0), "text-anchor": "middle", class: "axis-label pl",
+      transform: `rotate(-90 16 ${sy(0)})` }, `PC2 (${(ev[1] * 100).toFixed(1)}%) → more ties`));
 
     const cents = {};
     for (const c of clusterIds()) {
       const ms = T.filter((t) => t.k5 === c);
-      const mx = ms.reduce((s, t) => s + t.pc[0], 0) / ms.length;
-      const my = ms.reduce((s, t) => s + t.pc[1], 0) / ms.length;
+      const mx = ms.reduce((s2, t) => s2 + t.pc[0], 0) / ms.length;
+      const my = ms.reduce((s2, t) => s2 + t.pc[1], 0) / ms.length;
       cents[c] = { x: sx(mx), y: sy(my), n: ms.length };
+      const [lx, ly] = LABEL_AT[c].map((v, i) => (i ? sy(v) : sx(v)));
       const g = svgEl("g", { class: "centroid", "data-c": c });
-      g.append(svgEl("path", { d: `M${cents[c].x - 7},${cents[c].y} h14 M${cents[c].x},${cents[c].y - 7} v14`, stroke: color(c), "stroke-width": 2.5 }));
+      g.append(svgEl("line", { x1: cents[c].x, y1: cents[c].y, x2: lx, y2: ly, stroke: color(c), "stroke-width": 1.4, "stroke-dasharray": "5 4", "stroke-opacity": 0.8 }));
+      g.append(svgEl("path", { d: `M${cents[c].x - 7},${cents[c].y} h14 M${cents[c].x},${cents[c].y - 7} v14`, stroke: color(c), "stroke-width": 2.4 }));
+      svg.append(g);
+      cents[c].label = [lx, ly];
+    }
+    // drawing order: squares at the bottom, plain dots over them, black-ringed dots on top
+    const layer = (t) => (psWins(t) ? (t.k5 === 3 ? 0 : 2) : 1);
+    for (const t of [...T].sort((a, b) => layer(a) - layer(b))) addDot(svg, t, sx(t.pc[0]), sy(t.pc[1]), 5);
+
+    for (const [key, name] of [["AC", "PS"], ["AB", "W"]]) {
+      const { b1, b2 } = fitD(key);
+      const len = Math.hypot(b1, b2), ux = b1 / len, uy = b2 / len;
+      const k = (LIM - 5) / Math.max(Math.abs(ux), Math.abs(uy));
+      const X = sx(ux * k), Y = sy(uy * k), dx = X - sx(0), dy = Y - sy(0), L = Math.hypot(dx, dy);
+      const ex = dx / L, ey = dy / L, hl = 11, hw = 4.8;
+      const g = svgEl("g", { class: "fit-arrow" });
+      g.append(svgEl("line", { x1: sx(0), y1: sy(0), x2: X - ex * hl, y2: Y - ey * hl, stroke: "#000", "stroke-width": 1.8 }));
+      g.append(svgEl("polygon", { points: `${X},${Y} ${X - ex * hl - ey * hw},${Y - ey * hl + ex * hw} ${X - ex * hl + ey * hw},${Y - ey * hl - ex * hw}`, fill: "#000" }));
+      const lab = svgEl("text", { x: X + ex * 4, y: Y + 18, "text-anchor": "middle", class: "fit-label" });
+      lab.append(svgEl("tspan", { "font-style": "italic" }, "D"), document.createTextNode(`(W+, ${name})`));
+      g.append(lab);
       svg.append(g);
     }
-    const labels = [];
+    svg.append(svgEl("circle", { cx: sx(0), cy: sy(0), r: 3, fill: "#000" }));
+
     for (const c of clusterIds()) {
-      const at = LABEL_AT[c];
-      const lx = at ? sx(at[0]) : cents[c].x + 60, ly = at ? sy(at[1]) : cents[c].y - 60;
-      const g = svgEl("g", { class: "centroid", "data-c": c });
-      g.append(svgEl("line", { x1: cents[c].x, y1: cents[c].y, x2: lx, y2: ly, stroke: color(c), "stroke-width": 1.4, "stroke-dasharray": "4 3", "stroke-opacity": 0.8 }));
+      const [lx, ly] = cents[c].label, w = 150, h = 48;
+      const g = svgEl("g", { class: "centroid cluster-label", "data-c": c });
+      g.append(svgEl("rect", { x: lx - w / 2, y: ly - h / 2, width: w, height: h, rx: 7, fill: "#fff", stroke: color(c), "stroke-width": 2.2 }));
+      g.append(svgEl("text", { x: lx, y: ly - 5, "text-anchor": "middle", class: "cl-title" }, `Cluster ${c} · ${cents[c].n}`));
+      g.append(svgEl("text", { x: lx, y: ly + 14, "text-anchor": "middle", class: "cl-pattern-p" }, pretty(PATTERN[c])));
       svg.append(g);
-      labels.push([c, lx, ly]);
     }
-    for (const t of byZ()) addDot(svg, t, sx(t.pc[0]), sy(t.pc[1]), 5.2);
-    for (const [c, lx, ly] of labels) svg.append(labelBox(c, lx, ly, cents[c].n));
     document.getElementById("pca-note").textContent = `PC1 + PC2 explain ${((ev[0] + ev[1]) * 100).toFixed(0)}% of variance`;
-  }
-  function labelBox(c, lx, ly, n) {
-    const pat = PATTERN[c] || "";
-    const g = svgEl("g", { class: "centroid cluster-label", "data-c": c });
-    const w = 150, h = 58;
-    g.append(svgEl("rect", { x: lx - w / 2, y: ly - h / 2, width: w, height: h, rx: 8, fill: "#fff", stroke: color(c), "stroke-width": 2.2 }));
-    g.append(svgEl("circle", { cx: lx - w / 2 + 14, cy: ly - 13, r: 5, fill: color(c) }));
-    g.append(svgEl("text", { x: lx - w / 2 + 25, y: ly - 9, class: "cl-title" }, `Cluster ${c} · ${n}`));
-    g.append(svgEl("text", { x: lx, y: ly + 17, "text-anchor": "middle", class: "cl-pattern" }, pretty(pat)));
-    return g;
-  }
-
-  // ── Proxscal map ────────────────────────────────────────────────────
-  function drawProx() {
-    const svg = document.getElementById("plot-prox");
-    svg.replaceChildren();
-    const W = 960, H = 760, m = { l: 40, r: 20, t: 20, b: 40 };
-    // cluster mean and sample SD (Excel STDEV), as in figure
-    const stats = {};
-    for (const c of clusterIds()) {
-      const ms = T.filter((t) => t.k5 === c);
-      const mean = [0, 1].map((i) => ms.reduce((s, t) => s + t.px[i], 0) / ms.length);
-      const sd = [0, 1].map((i) => Math.sqrt(ms.reduce((s, t) => s + (t.px[i] - mean[i]) ** 2, 0) / (ms.length - 1)));
-      stats[c] = { mean, sd, n: ms.length };
-    }
-    // arrows start at cluster 4 and point through clusters 5 (via 2), 1 and 3
-    const o = stats[4].mean;
-    const arrows = [5, 1, 3].map((c) => {
-      const d = [stats[c].mean[0] - o[0], stats[c].mean[1] - o[1]];
-      const len = Math.hypot(d[0], d[1]), u = [d[0] / len, d[1] / len];
-      return { c, u, tip: [stats[c].mean[0] + u[0] * 0.38, stats[c].mean[1] + u[1] * 0.38] };
-    });
-    // equal units on both axes so distances read correctly
-    const xs = [...T.map((t) => t.px[0]), ...arrows.map((a) => a.tip[0])];
-    const ys = [...T.map((t) => t.px[1]), ...arrows.map((a) => a.tip[1])];
-    const [x0, x1] = [Math.min(...xs) - 0.12, Math.max(...xs) + 0.12];
-    const [y0, y1] = [Math.min(...ys) - 0.12, Math.max(...ys) + 0.14];
-    const k = Math.min((W - m.l - m.r) / (x1 - x0), (H - m.t - m.b) / (y1 - y0));
-    const ox = m.l + ((W - m.l - m.r) - k * (x1 - x0)) / 2, oy = m.t + ((H - m.t - m.b) - k * (y1 - y0)) / 2;
-    const sx = (v) => ox + (v - x0) * k;
-    const sy = (v) => oy + (y1 - v) * k;
-
-    for (let v = Math.ceil(x0 / 0.5) * 0.5; v <= x1 + 1e-9; v += 0.5) {
-      svg.append(svgEl("line", { x1: sx(v), x2: sx(v), y1: sy(y1), y2: sy(y0), class: v === 0 ? "zero-line" : "grid-line" }));
-      svg.append(svgEl("text", { x: sx(v), y: sy(y0) + 15, "text-anchor": "middle", class: "tick" }, +v.toFixed(1)));
-    }
-    for (let v = Math.ceil(y0 / 0.5) * 0.5; v <= y1 + 1e-9; v += 0.5) {
-      svg.append(svgEl("line", { x1: sx(x0), x2: sx(x1), y1: sy(v), y2: sy(v), class: v === 0 ? "zero-line" : "grid-line" }));
-      svg.append(svgEl("text", { x: sx(x0) - 6, y: sy(v) + 3, "text-anchor": "end", class: "tick" }, +v.toFixed(1)));
-    }
-    svg.append(svgEl("text", { x: sx(x1), y: sy(y0) + 32, "text-anchor": "end", class: "axis-label" }, "Dimension 1"));
-    svg.append(svgEl("text", { x: 12, y: sy(y1), "text-anchor": "end", class: "axis-label", transform: `rotate(-90 12 ${sy(y1)})` }, "Dimension 2"));
-
-    for (const t of byZ()) addDot(svg, t, sx(t.px[0]), sy(t.px[1]), 4.6);
-
-    // arrows (non-interactive overlay)
-    const defs = svgEl("defs");
-    const mk = svgEl("marker", { id: "arrowhead", viewBox: "0 0 10 10", refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" });
-    mk.append(svgEl("path", { d: "M0,0 L10,5 L0,10 z", fill: "#1e1f22" }));
-    defs.append(mk);
-    svg.append(defs);
-    const ag = svgEl("g", { class: "overlay" });
-    for (const a of arrows) {
-      ag.append(svgEl("line", { x1: sx(o[0]), y1: sy(o[1]), x2: sx(a.tip[0]), y2: sy(a.tip[1]), class: "arrow-halo" }));
-      ag.append(svgEl("line", { x1: sx(o[0]), y1: sy(o[1]), x2: sx(a.tip[0]), y2: sy(a.tip[1]), class: "arrow", "marker-end": "url(#arrowhead)" }));
-    }
-    svg.append(ag);
-
-    // cluster means ± SD
-    for (const c of clusterIds()) {
-      const { mean, sd, n } = stats[c];
-      const cx = sx(mean[0]), cy = sy(mean[1]);
-      const g = svgEl("g", { class: "centroid", "data-c": c });
-      const cap = 5;
-      const hx0 = sx(mean[0] - sd[0]), hx1 = sx(mean[0] + sd[0]), vy0 = sy(mean[1] + sd[1]), vy1 = sy(mean[1] - sd[1]);
-      g.append(svgEl("path", { class: "errbar",
-        d: `M${hx0},${cy}H${hx1}M${hx0},${cy - cap}v${2 * cap}M${hx1},${cy - cap}v${2 * cap}` +
-           `M${cx},${vy0}V${vy1}M${cx - cap},${vy0}h${2 * cap}M${cx - cap},${vy1}h${2 * cap}` }));
-      g.append(svgEl("circle", { cx, cy, r: 9, fill: color(c), stroke: "#111", "stroke-width": 2 }));
-      const below = c === 3; // keep cluster 3's label clear of its flagged triangles
-      g.append(svgEl("text", { x: cx + 13, y: below ? cy + 22 : cy - 10, class: "halo mean-label" }, `Cluster ${c} · ${n}`));
-      svg.append(g);
-    }
-
-    // arrow-end labels with patterns, plus the shared origin
-    const tag = (x, y, c, anchor) => {
-      const g = svgEl("g", { class: "centroid", "data-c": c });
-      const pat = PATTERN[c];
-      g.append(svgEl("text", { x, y, "text-anchor": anchor, class: "halo arrow-label" }, pretty(pat)));
-      g.append(svgEl("text", { x, y: y + 16, "text-anchor": anchor, class: "halo arrow-sub" }, readable(pat)));
-      svg.append(g);
-    };
-    for (const a of arrows) {
-      const x = sx(a.tip[0]) + a.u[0] * 14, y = sy(a.tip[1]) - a.u[1] * 14;
-      tag(x, y - 8, a.c, a.u[0] < -0.3 ? "end" : a.u[0] > 0.3 ? "start" : "middle");
-    }
-    tag(sx(o[0]) + 16, sy(o[1]) + 30, 4, "start");
-
-    // labels for prototypes and the #185 outlier
-    for (const t of T) {
-      if (PROTO.has(t.n)) {
-        const g = svgEl("g", { class: "centroid", "data-c": t.k5 });
-        g.append(svgEl("text", { x: sx(t.px[0]) - 11, y: sy(t.px[1]) + 4, "text-anchor": "end", class: "halo proto-label" }, `#${t.n}`));
-        svg.append(g);
-      }
-      if (t.n === 185) {
-        const g = svgEl("g", { class: "centroid", "data-c": t.k5 });
-        g.append(svgEl("text", { x: sx(t.px[0]) + 10, y: sy(t.px[1]) + 4, class: "halo note-label" }, "#185 · cluster 4 outlier"));
-        svg.append(g);
-      }
-    }
   }
 
   // ── prototype gallery ──────────────────────────────────────────────────────
@@ -389,43 +287,21 @@
   });
   addEventListener("resize", () => { if (!card.hidden) placeCard(); });
 
-  // ── view tabs (#prox = Proxscal view, #t93 / #prox-t93 opens a texture) ────
-  function setView(v, updateHash) {
-    state.view = v;
-    document.querySelectorAll("[data-view]").forEach((x) => {
-      x.classList.toggle("on", x.dataset.view === v);
-      x.setAttribute("aria-selected", x.dataset.view === v);
-    });
-    document.getElementById("view-pca").hidden = v !== "pca";
-    document.getElementById("view-prox").hidden = v !== "prox";
-    closeCard();
-    if (updateHash) {
-      try { history.replaceState(null, "", v === "prox" ? "#prox" : location.pathname + location.search); } catch (_) { /* sandboxed */ }
-    }
-  }
-  document.querySelectorAll("[data-view]").forEach((b) =>
-    b.addEventListener("click", () => setView(b.dataset.view, true)));
-
   drawLegend();
   drawPCA();
-  drawProx();
   drawProtos();
   applyFilter();
 
+  // #t93 opens a texture (old #prox-t93 links still work)
   function fromHash() {
-    const h = location.hash.match(/^#(prox)?-?(?:t=?(\d+))?$/);
-    if (!h) return;
-    setView(h[1] ? "prox" : "pca", false);
-    if (h[2]) {
-      const t = T.find((x) => x.n === +h[2]);
-      const dot = t && document.querySelector(`#plot-${state.view} .dot[data-n="${t.n}"]`);
-      if (dot) {
-        const b = dot.getBoundingClientRect();
-        anchor = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
-        state.active = t;
-        renderCard();
-      }
-    }
+    const h = location.hash.match(/^#(?:prox-?)?t=?(\d+)$/);
+    const t = h && T.find((x) => x.n === +h[1]);
+    const dot = t && document.querySelector(`#plot-pca .dot[data-n="${t.n}"]`);
+    if (!dot) return;
+    const b = dot.getBoundingClientRect();
+    anchor = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+    state.active = t;
+    renderCard();
   }
   fromHash();
   addEventListener("hashchange", fromHash);

@@ -109,7 +109,15 @@ svg text { font-family: inherit; }
 .dot polygon.star, .dot polygon.tri { stroke: #fff; stroke-width: 0.8; stroke-linejoin: round; }
 .dot:hover polygon.star, .dot.active polygon.star, .dot:hover polygon.tri, .dot.active polygon.tri { stroke: var(--ink); stroke-width: 1.6; }
 
-.cluster-label .cl-title { font-size: 12px; font-weight: 600; fill: var(--ink); }
+.cluster-label .cl-title, .cluster-label .cl-pattern-p { font-size: 14px; font-weight: 500; fill: var(--ink); }
+.dot circle.psw:not(.ring) { stroke: #000; stroke-width: 2; }
+.dot rect.sq { stroke: #fff; stroke-width: 1; }
+.dot:hover rect.sq, .dot.active rect.sq { stroke: var(--ink); stroke-width: 2; }
+.dot:hover circle.psw:not(.ring), .dot.active circle.psw:not(.ring) { stroke-width: 3; }
+.tick.pz { font-size: 14px; }
+.axis-label.pl { font-size: 14px; font-weight: 400; }
+.fit-arrow { pointer-events: none; }
+.fit-label { font-size: 14px; fill: var(--ink); stroke: #fff; stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
 .cluster-label .cl-pattern { font-size: 17px; font-weight: 700; fill: var(--ink); letter-spacing: 0.02em; }
 .cluster-label .cl-sub { font-size: 10.5px; fill: var(--muted); }
 .abc-key { font-size: 12px; color: var(--muted); }
@@ -123,19 +131,6 @@ svg text { font-family: inherit; }
 .hover-tip .crop { width: 52px; height: 52px; flex: none; border-radius: 3px; }
 .q-gt { background-position: 0 0; } .q-A { background-position: 100% 0; }
 .q-B { background-position: 0 100%; } .q-C { background-position: 100% 100%; }
-
-/* Proxscal view */
-.zero-line { stroke: #8d8a82; stroke-width: 1.2; }
-.overlay, .centroid { pointer-events: none; }
-.arrow { stroke: #1e1f22; stroke-width: 2.6; }
-.arrow-halo { stroke: #fff; stroke-width: 6; stroke-opacity: 0.85; }
-.errbar { stroke: #222; stroke-width: 1.6; fill: none; }
-.halo { paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
-.mean-label { font-size: 12px; font-weight: 600; fill: var(--ink); }
-.arrow-label { font-size: 19px; font-weight: 700; fill: var(--ink); }
-.arrow-sub { font-size: 11px; fill: var(--muted); }
-.proto-label { font-size: 12px; font-weight: 700; fill: var(--ink); }
-.note-label { font-size: 11.5px; font-style: italic; fill: var(--muted); }
 
 /* textures of interest */
 .protos { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
